@@ -9,7 +9,7 @@
 </head>
 <body>
     <div class="board">
-        <div id="week-section">
+        <div id="week-section" class="week-section">
             {% include "partials/week_section.html" %}
         </div>
         <div class="days">
@@ -21,6 +21,10 @@
             </div>
             {% endfor %}
         </div>
+        <div id="week-done-zone" class="week-drop-zone">
+            {% include "partials/week_done.html" %}
+        </div>
     </div>
+    <script src="/static/app.js"></script>
 </body>
 </html>

@@ -1,18 +1,8 @@
-<div class="week-goal">
-    <div class="section-label">Week</div>
-    {% if data.week_goal %}
-    <div class="goal-card">
-        <span>{{ data.week_goal.text }}</span>
-        <button hx-post="/week/complete?token={{ token }}" hx-target="#week-section" hx-swap="innerHTML">✓</button>
-    </div>
-    {% else %}
-    <form hx-post="/week/goal?token={{ token }}" hx-target="#week-section" hx-swap="innerHTML">
-        <input type="text" name="text" placeholder="Week goal..." required>
-    </form>
-    {% endif %}
+<div class="section-label">Week</div>
+{% if data.week_goal %}
+<div class="goal-card" draggable="true" data-type="week" data-token="{{ token }}">
+    <span class="goal-card-text" contenteditable="true" data-original="{{ data.week_goal.text }}">{{ data.week_goal.text }}</span>
 </div>
-<div class="week-done">
-    {% if data.week_done %}
-    <div class="goal-card done">{{ data.week_done.text }}</div>
-    {% endif %}
-</div>
+{% else %}
+<div class="add-goal" onclick="addWeekGoal(this, '{{ token }}')">+ Add week goal</div>
+{% endif %}
