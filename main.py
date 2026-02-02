@@ -42,6 +42,17 @@ async def set_week_goal(request: Request, token: str | None = Query(default=None
     return templates.TemplateResponse(request, "partials/week_goal.html", {"data": data, "token": token})
 
 
+@app.put("/week/goal", response_class=HTMLResponse)
+async def edit_week_goal(request: Request, token: str | None = Query(default=None), text: str = Form(...)) -> HTMLResponse:
+    """Update week goal text."""
+    verify_token(token)
+    data = check_week_reset(load_goals(DATA_FILE))
+    if data["week_goal"]:
+        data["week_goal"]["text"] = text
+        save_goals(DATA_FILE, data)
+    return templates.TemplateResponse(request, "partials/week_section.html", {"data": data, "token": token})
+
+
 @app.post("/week/complete", response_class=HTMLResponse)
 async def complete_week_goal(request: Request, token: str | None = Query(default=None)) -> HTMLResponse:
     """Move week goal to done."""
@@ -63,6 +74,19 @@ async def set_day_goal(request: Request, day: str, token: str | None = Query(def
     data = check_week_reset(load_goals(DATA_FILE))
     data["days"][day]["goal"] = {"text": text}
     save_goals(DATA_FILE, data)
+    return templates.TemplateResponse(request, "partials/day_column.html", {"day": day, "day_data": data["days"][day], "token": token})
+
+
+@app.put("/day/{day}/goal", response_class=HTMLResponse)
+async def edit_day_goal(request: Request, day: str, token: str | None = Query(default=None), text: str = Form(...)) -> HTMLResponse:
+    """Update day goal text."""
+    verify_token(token)
+    if day not in DAYS:
+        raise HTTPException(status_code=400, detail="Invalid day")
+    data = check_week_reset(load_goals(DATA_FILE))
+    if data["days"][day]["goal"]:
+        data["days"][day]["goal"]["text"] = text
+        save_goals(DATA_FILE, data)
     return templates.TemplateResponse(request, "partials/day_column.html", {"day": day, "day_data": data["days"][day], "token": token})
 
 

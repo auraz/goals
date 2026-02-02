@@ -53,3 +53,22 @@ def test_complete_day_goal() -> None:
     client.post("/day/tue/goal?token=ok", data={"text": "Tuesday task"})
     response = client.post("/day/tue/complete?token=ok")
     assert response.status_code == 200
+
+
+def test_edit_week_goal() -> None:
+    """PUT to /week/goal updates existing week goal."""
+    client.post("/week/goal?token=ok", data={"text": "Original"})
+    response = client.put("/week/goal?token=ok", data={"text": "Updated"})
+    assert response.status_code == 200
+    response = client.get("/?token=ok")
+    assert "Updated" in response.text
+    assert "Original" not in response.text
+
+
+def test_edit_day_goal() -> None:
+    """PUT to /day/{day}/goal updates existing day goal."""
+    client.post("/day/mon/goal?token=ok", data={"text": "Original"})
+    response = client.put("/day/mon/goal?token=ok", data={"text": "Updated"})
+    assert response.status_code == 200
+    response = client.get("/?token=ok")
+    assert "Updated" in response.text
