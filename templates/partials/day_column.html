@@ -5,7 +5,7 @@
         <span class="goal-card-text" contenteditable="true" data-original="{{ day_data.goal.text }}">{{ day_data.goal.text }}</span>
     </div>
     {% else %}
-    <div class="add-goal" onclick="addDayGoal(this, '{{ day }}', '{{ token }}')">+ Add</div>
+    <div class="add-goal" onclick="addDayGoal(this, '{{ day }}', '{{ token }}')"></div>
     {% endif %}
 </div>
 <div class="drop-zone" data-type="day-done" data-day="{{ day }}">
