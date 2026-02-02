@@ -37,7 +37,7 @@ async def set_week_goal(request: Request, token: str | None = Query(default=None
     """Set week goal text."""
     verify_token(token)
     data = check_week_reset(load_goals(DATA_FILE))
-    data["week_goal"] = {"text": text, "completed": False}
+    data["week_goal"] = {"text": text}
     save_goals(DATA_FILE, data)
     return templates.TemplateResponse(request, "partials/week_goal.html", {"data": data, "token": token})
 
@@ -61,7 +61,7 @@ async def set_day_goal(request: Request, day: str, token: str | None = Query(def
     if day not in DAYS:
         raise HTTPException(status_code=400, detail="Invalid day")
     data = check_week_reset(load_goals(DATA_FILE))
-    data["days"][day]["goal"] = {"text": text, "completed": False}
+    data["days"][day]["goal"] = {"text": text}
     save_goals(DATA_FILE, data)
     return templates.TemplateResponse(request, "partials/day_column.html", {"day": day, "day_data": data["days"][day], "token": token})
 
