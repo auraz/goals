@@ -5,7 +5,9 @@ Weekly goal tracking web app.
 ## Features
 
 - One week goal + five daily goals (Mon-Fri)
-- Completed goals move to done area (greyed out)
+- Drag goals to drop zone to mark complete
+- Click to edit goals inline
+- Completed goals greyed out
 - Auto-resets each Monday
 - Simple token auth
 
