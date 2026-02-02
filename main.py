@@ -12,7 +12,7 @@ from goals import check_week_reset, load_goals, save_goals
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
-DATA_FILE = Path("data.json")
+DATA_FILE = Path("/data/data.json") if Path("/data").exists() else Path("data.json")
 TOKEN = "ok"
 DAYS = ["mon", "tue", "wed", "thu", "fri"]
 
