@@ -19,7 +19,7 @@ def get_empty_week() -> dict[str, Any]:
         "week_start": get_current_monday(),
         "week_goal": None,
         "days": {day: {"goal": None, "done": []} for day in ["mon", "tue", "wed", "thu", "fri"]},
-        "week_done": [],
+        "week_done": None,
     }
 
 

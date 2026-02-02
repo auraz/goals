@@ -12,7 +12,7 @@
     {% endif %}
 </div>
 <div class="week-done">
-    {% for goal in data.week_done %}
-    <div class="goal-card done">{{ goal.text }}</div>
-    {% endfor %}
+    {% if data.week_done %}
+    <div class="goal-card done">{{ data.week_done.text }}</div>
+    {% endif %}
 </div>

@@ -48,7 +48,7 @@ async def complete_week_goal(request: Request, token: str | None = Query(default
     verify_token(token)
     data = check_week_reset(load_goals(DATA_FILE))
     if data["week_goal"]:
-        data["week_done"].append({"text": data["week_goal"]["text"]})
+        data["week_done"] = {"text": data["week_goal"]["text"]}
         data["week_goal"] = None
     save_goals(DATA_FILE, data)
     return templates.TemplateResponse(request, "partials/week_section.html", {"data": data, "token": token})
