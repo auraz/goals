@@ -37,3 +37,18 @@ def test_complete_week_goal() -> None:
     client.post("/week/goal?token=ok", data={"text": "Complete me"})
     response = client.post("/week/complete?token=ok")
     assert response.status_code == 200
+
+
+def test_set_day_goal() -> None:
+    """POST to /day/{day}/goal sets the day goal."""
+    response = client.post("/day/mon/goal?token=ok", data={"text": "Monday task"})
+    assert response.status_code == 200
+    response = client.get("/?token=ok")
+    assert "Monday task" in response.text
+
+
+def test_complete_day_goal() -> None:
+    """POST to /day/{day}/complete moves goal to day's done."""
+    client.post("/day/tue/goal?token=ok", data={"text": "Tuesday task"})
+    response = client.post("/day/tue/complete?token=ok")
+    assert response.status_code == 200

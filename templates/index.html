@@ -11,6 +11,12 @@
     <div class="board">
         Goals board
         {% if data.week_goal %}<div class="week-goal">{{ data.week_goal.text }}</div>{% endif %}
+        <div class="days">
+            {% for day in ["mon", "tue", "wed", "thu", "fri"] %}
+            {% set day_data = data.days[day] %}
+            {% include "partials/day_column.html" %}
+            {% endfor %}
+        </div>
     </div>
 </body>
 </html>

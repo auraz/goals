@@ -13,6 +13,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 DATA_FILE = Path("data.json")
 TOKEN = "ok"
+DAYS = ["mon", "tue", "wed", "thu", "fri"]
 
 
 def verify_token(token: str | None) -> None:
@@ -50,3 +51,29 @@ async def complete_week_goal(request: Request, token: str | None = Query(default
         data["week_goal"] = None
     save_goals(DATA_FILE, data)
     return templates.TemplateResponse(request, "partials/week_section.html", {"data": data, "token": token})
+
+
+@app.post("/day/{day}/goal", response_class=HTMLResponse)
+async def set_day_goal(request: Request, day: str, token: str | None = Query(default=None), text: str = Form(...)) -> HTMLResponse:
+    """Set day goal text."""
+    verify_token(token)
+    if day not in DAYS:
+        raise HTTPException(status_code=400, detail="Invalid day")
+    data = check_week_reset(load_goals(DATA_FILE))
+    data["days"][day]["goal"] = {"text": text, "completed": False}
+    save_goals(DATA_FILE, data)
+    return templates.TemplateResponse(request, "partials/day_column.html", {"day": day, "day_data": data["days"][day], "token": token})
+
+
+@app.post("/day/{day}/complete", response_class=HTMLResponse)
+async def complete_day_goal(request: Request, day: str, token: str | None = Query(default=None)) -> HTMLResponse:
+    """Move day goal to done."""
+    verify_token(token)
+    if day not in DAYS:
+        raise HTTPException(status_code=400, detail="Invalid day")
+    data = check_week_reset(load_goals(DATA_FILE))
+    if data["days"][day]["goal"]:
+        data["days"][day]["done"].append({"text": data["days"][day]["goal"]["text"]})
+        data["days"][day]["goal"] = None
+    save_goals(DATA_FILE, data)
+    return templates.TemplateResponse(request, "partials/day_column.html", {"day": day, "day_data": data["days"][day], "token": token})

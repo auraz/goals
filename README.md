@@ -15,6 +15,8 @@ Access: `http://localhost:8000/?token=ok`
 
 - `POST /week/goal?token=ok` - Set week goal (form data: `text`)
 - `POST /week/complete?token=ok` - Complete week goal
+- `POST /day/{day}/goal?token=ok` - Set day goal (form data: `text`, day: mon-fri)
+- `POST /day/{day}/complete?token=ok` - Complete day goal
 
 ## Testing
 
