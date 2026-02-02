@@ -1,0 +1,6 @@
+{% if data.week_goal %}
+<div class="week-goal">{{ data.week_goal.text }}</div>
+{% endif %}
+{% for item in data.week_done %}
+<div class="week-done">{{ item.text }}</div>
+{% endfor %}

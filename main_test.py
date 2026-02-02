@@ -22,3 +22,18 @@ def test_valid_token_returns_200() -> None:
     """Request with valid token returns 200."""
     response = client.get("/?token=ok")
     assert response.status_code == 200
+
+
+def test_set_week_goal() -> None:
+    """POST to /week/goal sets the week goal."""
+    response = client.post("/week/goal?token=ok", data={"text": "Test goal"})
+    assert response.status_code == 200
+    response = client.get("/?token=ok")
+    assert "Test goal" in response.text
+
+
+def test_complete_week_goal() -> None:
+    """POST to /week/complete moves goal to week_done."""
+    client.post("/week/goal?token=ok", data={"text": "Complete me"})
+    response = client.post("/week/complete?token=ok")
+    assert response.status_code == 200

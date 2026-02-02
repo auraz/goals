@@ -1,7 +1,7 @@
 """Goals tracker web app."""
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -28,3 +28,25 @@ async def index(request: Request, token: str | None = Query(default=None)) -> HT
     data = check_week_reset(load_goals(DATA_FILE))
     save_goals(DATA_FILE, data)
     return templates.TemplateResponse(request, "index.html", {"data": data, "token": token})
+
+
+@app.post("/week/goal", response_class=HTMLResponse)
+async def set_week_goal(request: Request, token: str | None = Query(default=None), text: str = Form(...)) -> HTMLResponse:
+    """Set week goal text."""
+    verify_token(token)
+    data = check_week_reset(load_goals(DATA_FILE))
+    data["week_goal"] = {"text": text, "completed": False}
+    save_goals(DATA_FILE, data)
+    return templates.TemplateResponse(request, "partials/week_goal.html", {"data": data, "token": token})
+
+
+@app.post("/week/complete", response_class=HTMLResponse)
+async def complete_week_goal(request: Request, token: str | None = Query(default=None)) -> HTMLResponse:
+    """Move week goal to done."""
+    verify_token(token)
+    data = check_week_reset(load_goals(DATA_FILE))
+    if data["week_goal"]:
+        data["week_done"].append({"text": data["week_goal"]["text"]})
+        data["week_goal"] = None
+    save_goals(DATA_FILE, data)
+    return templates.TemplateResponse(request, "partials/week_section.html", {"data": data, "token": token})

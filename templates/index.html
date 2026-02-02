@@ -8,6 +8,9 @@
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <div class="board">Goals board</div>
+    <div class="board">
+        Goals board
+        {% if data.week_goal %}<div class="week-goal">{{ data.week_goal.text }}</div>{% endif %}
+    </div>
 </body>
 </html>
