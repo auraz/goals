@@ -1,2 +1,18 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, sans-serif; background: #f5f5f5; padding: 1rem; }
+body { font-family: system-ui, sans-serif; background: #f5f5f5; padding: 1rem; min-height: 100vh; }
+.board { max-width: 900px; margin: 0 auto; }
+.week-goal { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 0.5rem; }
+.week-done { min-height: 2rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.section-label { font-size: 0.75rem; color: #888; text-transform: uppercase; margin-bottom: 0.5rem; }
+.days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+.day-column { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 0.75rem; min-height: 200px; display: flex; flex-direction: column; }
+.day-header { font-weight: 600; text-align: center; padding-bottom: 0.5rem; border-bottom: 1px solid #eee; margin-bottom: 0.5rem; }
+.day-active { flex: 1; }
+.day-done { margin-top: auto; padding-top: 0.5rem; border-top: 1px solid #eee; min-height: 2rem; }
+.goal-card { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 0.5rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.goal-card.done { background: #e8e8e8; color: #888; border: none; font-size: 0.875rem; }
+.goal-card button { background: #4caf50; color: #fff; border: none; border-radius: 4px; padding: 0.25rem 0.5rem; cursor: pointer; }
+.goal-card button:hover { background: #45a049; }
+form input { width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; }
+form input:focus { outline: none; border-color: #4caf50; }
+@media (max-width: 600px) { .days { grid-template-columns: 1fr; } }

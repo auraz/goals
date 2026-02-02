@@ -1,6 +1,6 @@
 # Goals
 
-Weekly goal tracking web app.
+Weekly goal tracking web app with htmx-powered UI.
 
 ## Setup
 
@@ -10,6 +10,14 @@ just run
 ```
 
 Access: `http://localhost:8000/?token=ok`
+
+## Features
+
+- Week goal with completion tracking
+- Daily goals (Mon-Fri) with completion tracking
+- Automatic week reset on Monday
+- Responsive 5-column grid layout
+- htmx for seamless interactions
 
 ## API
 
