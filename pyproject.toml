@@ -1,0 +1,16 @@
+[project]
+name = "goals"
+version = "0.1.0"
+description = "Weekly goal tracking web app"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.34.0",
+    "jinja2>=3.1.0",
+]
+
+[tool.ruff]
+line-length = 170
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
