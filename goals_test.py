@@ -1,4 +1,5 @@
 """Tests for goals data module."""
+
 from pathlib import Path
 
 from goals import check_week_reset, get_empty_week, load_goals, save_goals

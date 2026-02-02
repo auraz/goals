@@ -1,4 +1,5 @@
 """Goals tracker web app."""
+
 from pathlib import Path
 
 from fastapi import FastAPI, Form, HTTPException, Query, Request

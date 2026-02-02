@@ -1,4 +1,5 @@
 """Goals data management."""
+
 import json
 from datetime import date, timedelta
 from pathlib import Path
