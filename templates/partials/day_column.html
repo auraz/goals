@@ -1,17 +1,14 @@
-<div class="day-header">{{ day[:3].title() }}</div>
+<div class="day-header">{{ day.title() }}</div>
 <div class="day-active">
     {% if day_data.goal %}
-    <div class="goal-card">
-        <span>{{ day_data.goal.text }}</span>
-        <button hx-post="/day/{{ day }}/complete?token={{ token }}" hx-target="#day-{{ day }}" hx-swap="innerHTML">✓</button>
+    <div class="goal-card" draggable="true" data-type="day" data-day="{{ day }}" data-token="{{ token }}">
+        <span class="goal-card-text" contenteditable="true" data-original="{{ day_data.goal.text }}">{{ day_data.goal.text }}</span>
     </div>
     {% else %}
-    <form hx-post="/day/{{ day }}/goal?token={{ token }}" hx-target="#day-{{ day }}" hx-swap="innerHTML">
-        <input type="text" name="text" placeholder="Goal..." required>
-    </form>
+    <div class="add-goal" onclick="addDayGoal(this, '{{ day }}', '{{ token }}')">+ Add</div>
     {% endif %}
 </div>
-<div class="day-done">
+<div class="drop-zone" data-type="day-done" data-day="{{ day }}">
     {% for goal in day_data.done %}
     <div class="goal-card done">{{ goal.text }}</div>
     {% endfor %}
