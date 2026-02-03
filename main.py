@@ -24,12 +24,17 @@ def verify_token(token: str | None) -> None:
 
 
 @app.get("/", response_class=HTMLResponse)
-async def index(request: Request, token: str | None = Query(default=None), context: str = Query(default="work")) -> HTMLResponse:
+async def index(request: Request, token: str | None = Query(default=None), context: str = Query(default="work"), week: int = Query(default=0)) -> HTMLResponse:
     """Render goals board."""
     verify_token(token)
     data = check_week_reset(load_goals(DATA_FILE))
     save_goals(DATA_FILE, data)
-    return templates.TemplateResponse(request, "index.html", {"data": data[context], "token": token, "context": context})
+    history = data["history"][context]
+    max_week = len(history)
+    week = max(0, min(week, max_week))
+    week_data = data[context] if week == 0 else history[week - 1]
+    is_current = week == 0
+    return templates.TemplateResponse(request, "index.html", {"data": week_data, "token": token, "context": context, "week": week, "max_week": max_week, "is_current": is_current})
 
 
 @app.post("/week/goal", response_class=HTMLResponse)

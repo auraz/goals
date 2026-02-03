@@ -10,7 +10,21 @@ body {
 
 .board { max-width: 100%; margin: 0 auto; }
 
-.tabs { display: flex; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
+.nav { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1rem; }
+
+.nav-arrow {
+    color: #94A3B8;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.nav-arrow:hover { color: #3B82F6; }
+
+.nav-arrow.disabled { color: #E2E8F0; pointer-events: none; }
+
+.tabs { display: flex; gap: 0.5rem; }
 
 .tab {
     width: 12px;
@@ -116,6 +130,16 @@ body {
 }
 
 .goal-card.done:hover {
+    box-shadow: none;
+    transform: none;
+}
+
+.goal-card.readonly {
+    cursor: default;
+    opacity: 0.7;
+}
+
+.goal-card.readonly:hover {
     box-shadow: none;
     transform: none;
 }
