@@ -16,10 +16,19 @@ Weekly goal tracking web app.
 
 ```bash
 uv sync
+cp .env.example .env  # add your Supabase credentials
 just run
 ```
 
-Access: `http://localhost:8000/?token=ok`
+Create Supabase table:
+```sql
+create table goals (
+  token text primary key,
+  data jsonb not null
+);
+```
+
+Access: `http://localhost:8000/?token=yourtoken`
 
 ## Commands
 

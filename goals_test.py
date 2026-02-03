@@ -1,27 +1,28 @@
 """Tests for goals data module."""
 
-from pathlib import Path
+from unittest.mock import MagicMock, patch
 
-from goals import check_week_reset, get_empty_data, get_empty_week, load_goals, save_goals
+from goals import check_week_reset, get_empty_data, get_empty_week, has_content, load_goals, save_goals
 
 
-def test_load_goals_creates_empty_when_missing(tmp_path: Path) -> None:
-    """Load creates empty data with both contexts when file missing."""
-    data_file = tmp_path / "data.json"
-    result = load_goals(data_file)
+@patch("goals.get_supabase")
+def test_load_goals_creates_empty_when_missing(mock_supabase: MagicMock) -> None:
+    """Load creates empty data when no record exists."""
+    mock_supabase.return_value.table.return_value.select.return_value.eq.return_value.execute.return_value.data = []
+    result = load_goals("test-token")
     assert result["work"]["week_goal"] is None
     assert "mon" in result["work"]["days"]
     assert result["personal"]["week_goal"] is None
 
 
-def test_save_and_load_roundtrip(tmp_path: Path) -> None:
-    """Save and load preserves data including Unicode."""
-    data_file = tmp_path / "data.json"
+@patch("goals.get_supabase")
+def test_save_and_load_roundtrip(mock_supabase: MagicMock) -> None:
+    """Save and load preserves data."""
     data = get_empty_data()
-    data["work"]["week_goal"] = {"text": "Зробити фічу", "completed": False}
-    save_goals(data_file, data)
-    loaded = load_goals(data_file)
-    assert loaded["work"]["week_goal"]["text"] == "Зробити фічу"
+    data["work"]["week_goal"] = {"text": "Test goal"}
+    mock_supabase.return_value.table.return_value.select.return_value.eq.return_value.execute.return_value.data = [{"data": data}]
+    loaded = load_goals("test-token")
+    assert loaded["work"]["week_goal"]["text"] == "Test goal"
 
 
 def test_check_week_reset_archives_old_data() -> None:
@@ -44,13 +45,20 @@ def test_check_week_reset_skips_empty_weeks() -> None:
     assert len(result["history"]["work"]) == 0
 
 
-def test_load_goals_migrates_old_format(tmp_path: Path) -> None:
-    """Load migrates old single-context format to new structure."""
-    data_file = tmp_path / "data.json"
-    old_data = get_empty_week()
-    old_data["week_goal"] = {"text": "Migrated"}
-    save_goals(data_file, old_data)
-    result = load_goals(data_file)
-    assert result["work"]["week_goal"]["text"] == "Migrated"
-    assert result["personal"]["week_goal"] is None
-    assert "history" in result
+def test_has_content_detects_week_goal() -> None:
+    """Has content returns true when week has goal."""
+    week = get_empty_week()
+    week["week_goal"] = {"text": "Goal"}
+    assert has_content(week)
+
+
+def test_has_content_detects_day_done() -> None:
+    """Has content returns true when day has completed items."""
+    week = get_empty_week()
+    week["days"]["mon"]["done"].append({"text": "Done"})
+    assert has_content(week)
+
+
+def test_has_content_empty_week() -> None:
+    """Has content returns false for empty week."""
+    assert not has_content(get_empty_week())

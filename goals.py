@@ -1,16 +1,29 @@
-"""Goals data management."""
+"""Goals data management with Supabase storage."""
 
-import json
+import os
 from datetime import date, timedelta
-from pathlib import Path
 from typing import Any
+
+from dotenv import load_dotenv
+from supabase import Client, create_client
+
+load_dotenv()
+
+_supabase: Client | None = None
+
+
+def get_supabase() -> Client:
+    """Get or create Supabase client."""
+    global _supabase
+    if _supabase is None:
+        _supabase = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
+    return _supabase
 
 
 def get_current_monday() -> str:
     """Return ISO date string of current week's Monday."""
     today = date.today()
-    monday = today - timedelta(days=today.weekday())
-    return monday.isoformat()
+    return (today - timedelta(days=today.weekday())).isoformat()
 
 
 def get_empty_week() -> dict[str, Any]:
@@ -28,21 +41,20 @@ def get_empty_data() -> dict[str, Any]:
     return {"work": get_empty_week(), "personal": get_empty_week(), "history": {"work": [], "personal": []}}
 
 
-def load_goals(path: Path) -> dict[str, Any]:
-    """Load goals from JSON file, migrate old format if needed."""
-    if not path.exists():
+def load_goals(token: str) -> dict[str, Any]:
+    """Load goals from Supabase for given token."""
+    result = get_supabase().table("goals").select("data").eq("token", token).execute()
+    if not result.data:
         return get_empty_data()
-    data = json.loads(path.read_text(encoding="utf-8"))
-    if "work" not in data:
-        return {"work": data, "personal": get_empty_week(), "history": {"work": [], "personal": []}}
+    data = result.data[0]["data"]
     if "history" not in data:
         data["history"] = {"work": [], "personal": []}
     return data
 
 
-def save_goals(path: Path, data: dict[str, Any]) -> None:
-    """Save goals to JSON file."""
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+def save_goals(token: str, data: dict[str, Any]) -> None:
+    """Save goals to Supabase for given token."""
+    get_supabase().table("goals").upsert({"token": token, "data": data}).execute()
 
 
 def has_content(week: dict[str, Any]) -> bool:

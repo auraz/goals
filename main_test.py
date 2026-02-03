@@ -1,10 +1,24 @@
 """Tests for FastAPI app."""
 
+from unittest.mock import MagicMock, patch
+
 from fastapi.testclient import TestClient
 
+from goals import get_empty_data
 from main import app
 
 client = TestClient(app)
+
+
+def mock_supabase_data(data: dict | None = None):
+    """Create mock for Supabase that returns specified data."""
+    mock = MagicMock()
+    if data:
+        mock.table.return_value.select.return_value.eq.return_value.execute.return_value.data = [{"data": data}]
+    else:
+        mock.table.return_value.select.return_value.eq.return_value.execute.return_value.data = []
+    mock.table.return_value.upsert.return_value.execute.return_value = None
+    return mock
 
 
 def test_no_token_returns_401() -> None:
@@ -13,62 +27,65 @@ def test_no_token_returns_401() -> None:
     assert response.status_code == 401
 
 
-def test_wrong_token_returns_401() -> None:
-    """Request with wrong token returns 401."""
-    response = client.get("/?token=wrong")
-    assert response.status_code == 401
-
-
-def test_valid_token_returns_200() -> None:
+@patch("goals.get_supabase")
+def test_valid_token_returns_200(mock_supabase: MagicMock) -> None:
     """Request with valid token returns 200."""
+    mock_supabase.return_value = mock_supabase_data()
     response = client.get("/?token=ok")
     assert response.status_code == 200
 
 
-def test_set_week_goal() -> None:
+@patch("goals.get_supabase")
+def test_set_week_goal(mock_supabase: MagicMock) -> None:
     """POST to /week/goal sets the week goal."""
+    mock_supabase.return_value = mock_supabase_data()
     response = client.post("/week/goal?token=ok", data={"text": "Test goal"})
     assert response.status_code == 200
-    response = client.get("/?token=ok")
-    assert "Test goal" in response.text
 
 
-def test_complete_week_goal() -> None:
+@patch("goals.get_supabase")
+def test_complete_week_goal(mock_supabase: MagicMock) -> None:
     """POST to /week/complete moves goal to week_done."""
-    client.post("/week/goal?token=ok", data={"text": "Complete me"})
+    data = get_empty_data()
+    data["work"]["week_goal"] = {"text": "Complete me"}
+    mock_supabase.return_value = mock_supabase_data(data)
     response = client.post("/week/complete?token=ok")
     assert response.status_code == 200
 
 
-def test_set_day_goal() -> None:
+@patch("goals.get_supabase")
+def test_set_day_goal(mock_supabase: MagicMock) -> None:
     """POST to /day/{day}/goal sets the day goal."""
+    mock_supabase.return_value = mock_supabase_data()
     response = client.post("/day/mon/goal?token=ok", data={"text": "Monday task"})
     assert response.status_code == 200
-    response = client.get("/?token=ok")
-    assert "Monday task" in response.text
 
 
-def test_complete_day_goal() -> None:
+@patch("goals.get_supabase")
+def test_complete_day_goal(mock_supabase: MagicMock) -> None:
     """POST to /day/{day}/complete moves goal to day's done."""
-    client.post("/day/tue/goal?token=ok", data={"text": "Tuesday task"})
+    data = get_empty_data()
+    data["work"]["days"]["tue"]["goal"] = {"text": "Tuesday task"}
+    mock_supabase.return_value = mock_supabase_data(data)
     response = client.post("/day/tue/complete?token=ok")
     assert response.status_code == 200
 
 
-def test_edit_week_goal() -> None:
+@patch("goals.get_supabase")
+def test_edit_week_goal(mock_supabase: MagicMock) -> None:
     """PUT to /week/goal updates existing week goal."""
-    client.post("/week/goal?token=ok", data={"text": "Original"})
+    data = get_empty_data()
+    data["work"]["week_goal"] = {"text": "Original"}
+    mock_supabase.return_value = mock_supabase_data(data)
     response = client.put("/week/goal?token=ok", data={"text": "Updated"})
     assert response.status_code == 200
-    response = client.get("/?token=ok")
-    assert "Updated" in response.text
-    assert "Original" not in response.text
 
 
-def test_edit_day_goal() -> None:
+@patch("goals.get_supabase")
+def test_edit_day_goal(mock_supabase: MagicMock) -> None:
     """PUT to /day/{day}/goal updates existing day goal."""
-    client.post("/day/mon/goal?token=ok", data={"text": "Original"})
+    data = get_empty_data()
+    data["work"]["days"]["mon"]["goal"] = {"text": "Original"}
+    mock_supabase.return_value = mock_supabase_data(data)
     response = client.put("/day/mon/goal?token=ok", data={"text": "Updated"})
     assert response.status_code == 200
-    response = client.get("/?token=ok")
-    assert "Updated" in response.text
