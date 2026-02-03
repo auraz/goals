@@ -144,7 +144,7 @@ function addWeekGoal(el, token, ctx) {
                     initInlineEdit();
                 });
         } else {
-            card.outerHTML = `<div class="add-goal" onclick="addWeekGoal(this, '${token}', '${ctx}')">+</div>`;
+            card.outerHTML = `<div class="add-goal" onclick="addWeekGoal(this, '${token}', '${ctx}')"></div>`;
         }
         textEl.removeEventListener('blur', onBlur);
     });
@@ -154,7 +154,7 @@ function addWeekGoal(el, token, ctx) {
             e.preventDefault();
             textEl.blur();
         } else if (e.key === 'Escape') {
-            card.outerHTML = `<div class="add-goal" onclick="addWeekGoal(this, '${token}', '${ctx}')">+</div>`;
+            card.outerHTML = `<div class="add-goal" onclick="addWeekGoal(this, '${token}', '${ctx}')"></div>`;
         }
     });
 }
@@ -180,7 +180,7 @@ function addDayGoal(el, day, token, ctx) {
                     initInlineEdit();
                 });
         } else {
-            card.outerHTML = `<div class="add-goal" onclick="addDayGoal(this, '${day}', '${token}', '${ctx}')">+</div>`;
+            card.outerHTML = `<div class="add-goal" onclick="addDayGoal(this, '${day}', '${token}', '${ctx}')"></div>`;
         }
         textEl.removeEventListener('blur', onBlur);
     });
@@ -190,7 +190,7 @@ function addDayGoal(el, day, token, ctx) {
             e.preventDefault();
             textEl.blur();
         } else if (e.key === 'Escape') {
-            card.outerHTML = `<div class="add-goal" onclick="addDayGoal(this, '${day}', '${token}', '${ctx}')">+</div>`;
+            card.outerHTML = `<div class="add-goal" onclick="addDayGoal(this, '${day}', '${token}', '${ctx}')"></div>`;
         }
     });
 }
