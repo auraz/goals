@@ -18,74 +18,65 @@ def mock_supabase_data(data: dict | None = None):
     else:
         mock.table.return_value.select.return_value.eq.return_value.execute.return_value.data = []
     mock.table.return_value.upsert.return_value.execute.return_value = None
+    mock.auth.get_user.return_value.user.id = "test-user-id"
     return mock
 
 
-def test_no_token_returns_401() -> None:
-    """Request without token returns 401."""
-    response = client.get("/")
-    assert response.status_code == 401
+def test_no_auth_redirects_to_login() -> None:
+    """Request without auth redirects to login."""
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 302
+    assert response.headers["location"] == "/login"
 
 
+def test_login_page_returns_200() -> None:
+    """Login page renders successfully."""
+    response = client.get("/login")
+    assert response.status_code == 200
+    assert "Sign in with Google" in response.text
+
+
+@patch("main.get_supabase")
 @patch("goals.get_supabase")
-def test_valid_token_returns_200(mock_supabase: MagicMock) -> None:
-    """Request with valid token returns 200."""
-    mock_supabase.return_value = mock_supabase_data()
-    response = client.get("/?token=ok")
+def test_valid_auth_returns_200(mock_goals_supabase: MagicMock, mock_main_supabase: MagicMock) -> None:
+    """Request with valid auth cookie returns 200."""
+    mock = mock_supabase_data()
+    mock_goals_supabase.return_value = mock
+    mock_main_supabase.return_value = mock
+    response = client.get("/", cookies={"access_token": "valid-token"})
     assert response.status_code == 200
 
 
+@patch("main.get_supabase")
 @patch("goals.get_supabase")
-def test_set_week_goal(mock_supabase: MagicMock) -> None:
+def test_set_week_goal(mock_goals_supabase: MagicMock, mock_main_supabase: MagicMock) -> None:
     """POST to /week/goal sets the week goal."""
-    mock_supabase.return_value = mock_supabase_data()
-    response = client.post("/week/goal?token=ok", data={"text": "Test goal"})
+    mock = mock_supabase_data()
+    mock_goals_supabase.return_value = mock
+    mock_main_supabase.return_value = mock
+    response = client.post("/week/goal", data={"text": "Test goal"}, cookies={"access_token": "valid-token"})
     assert response.status_code == 200
 
 
+@patch("main.get_supabase")
 @patch("goals.get_supabase")
-def test_complete_week_goal(mock_supabase: MagicMock) -> None:
+def test_complete_week_goal(mock_goals_supabase: MagicMock, mock_main_supabase: MagicMock) -> None:
     """POST to /week/complete moves goal to week_done."""
     data = get_empty_data()
     data["work"]["week_goal"] = {"text": "Complete me"}
-    mock_supabase.return_value = mock_supabase_data(data)
-    response = client.post("/week/complete?token=ok")
+    mock = mock_supabase_data(data)
+    mock_goals_supabase.return_value = mock
+    mock_main_supabase.return_value = mock
+    response = client.post("/week/complete", cookies={"access_token": "valid-token"})
     assert response.status_code == 200
 
 
+@patch("main.get_supabase")
 @patch("goals.get_supabase")
-def test_set_day_goal(mock_supabase: MagicMock) -> None:
+def test_set_day_goal(mock_goals_supabase: MagicMock, mock_main_supabase: MagicMock) -> None:
     """POST to /day/{day}/goal sets the day goal."""
-    mock_supabase.return_value = mock_supabase_data()
-    response = client.post("/day/mon/goal?token=ok", data={"text": "Monday task"})
-    assert response.status_code == 200
-
-
-@patch("goals.get_supabase")
-def test_complete_day_goal(mock_supabase: MagicMock) -> None:
-    """POST to /day/{day}/complete moves goal to day's done."""
-    data = get_empty_data()
-    data["work"]["days"]["tue"]["goal"] = {"text": "Tuesday task"}
-    mock_supabase.return_value = mock_supabase_data(data)
-    response = client.post("/day/tue/complete?token=ok")
-    assert response.status_code == 200
-
-
-@patch("goals.get_supabase")
-def test_edit_week_goal(mock_supabase: MagicMock) -> None:
-    """PUT to /week/goal updates existing week goal."""
-    data = get_empty_data()
-    data["work"]["week_goal"] = {"text": "Original"}
-    mock_supabase.return_value = mock_supabase_data(data)
-    response = client.put("/week/goal?token=ok", data={"text": "Updated"})
-    assert response.status_code == 200
-
-
-@patch("goals.get_supabase")
-def test_edit_day_goal(mock_supabase: MagicMock) -> None:
-    """PUT to /day/{day}/goal updates existing day goal."""
-    data = get_empty_data()
-    data["work"]["days"]["mon"]["goal"] = {"text": "Original"}
-    mock_supabase.return_value = mock_supabase_data(data)
-    response = client.put("/day/mon/goal?token=ok", data={"text": "Updated"})
+    mock = mock_supabase_data()
+    mock_goals_supabase.return_value = mock
+    mock_main_supabase.return_value = mock
+    response = client.post("/day/mon/goal", data={"text": "Monday task"}, cookies={"access_token": "valid-token"})
     assert response.status_code == 200

@@ -1,11 +1,11 @@
 <div class="day-header">{{ day.title() }}</div>
 <div class="day-active">
     {% if day_data.goal %}
-    <div class="goal-card{% if not is_current %} readonly{% endif %}" {% if is_current %}draggable="true" data-type="day" data-day="{{ day }}" data-token="{{ token }}" data-context="{{ context }}"{% endif %}>
+    <div class="goal-card{% if not is_current %} readonly{% endif %}" {% if is_current %}draggable="true" data-type="day" data-day="{{ day }}" data-context="{{ context }}"{% endif %}>
         <span class="goal-card-text" {% if is_current %}contenteditable="true" data-original="{{ day_data.goal.text }}"{% endif %}>{{ day_data.goal.text }}</span>
     </div>
     {% elif is_current %}
-    <div class="add-goal" onclick="addDayGoal(this, '{{ day }}', '{{ token }}', '{{ context }}')"></div>
+    <div class="add-goal" onclick="addDayGoal(this, '{{ day }}', '{{ context }}')"></div>
     {% endif %}
 </div>
 <div class="drop-zone" data-type="day-done" data-day="{{ day }}">

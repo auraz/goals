@@ -25,12 +25,12 @@
             {% include "partials/week_done.html" %}
         </div>
         <div class="nav">
-            <a href="/?token={{token}}&context={{context}}&week={{week + 1}}" class="nav-arrow {% if week >= max_week %}disabled{% endif %}">&lt;</a>
+            <a href="/?context={{context}}&week={{week + 1}}" class="nav-arrow {% if week >= max_week %}disabled{% endif %}">&lt;</a>
             <div class="tabs">
-                <a href="/?token={{token}}&context=work&week={{week}}" class="tab {% if context == 'work' %}active{% endif %}"></a>
-                <a href="/?token={{token}}&context=personal&week={{week}}" class="tab {% if context == 'personal' %}active{% endif %}"></a>
+                <a href="/?context=work&week={{week}}" class="tab {% if context == 'work' %}active{% endif %}"></a>
+                <a href="/?context=personal&week={{week}}" class="tab {% if context == 'personal' %}active{% endif %}"></a>
             </div>
-            <a href="/?token={{token}}&context={{context}}&week={{week - 1}}" class="nav-arrow {% if week <= 0 %}disabled{% endif %}">&gt;</a>
+            <a href="/?context={{context}}&week={{week - 1}}" class="nav-arrow {% if week <= 0 %}disabled{% endif %}">&gt;</a>
         </div>
     </div>
     <script src="/static/app.js"></script>
