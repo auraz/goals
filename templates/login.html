@@ -13,17 +13,17 @@
         <button class="google-btn" onclick="signInWithGoogle()">Sign in with Google</button>
     </div>
     <script>
-        const supabase = window.supabase.createClient('{{ supabase_url }}', '{{ supabase_anon_key }}');
+        const sb = window.supabase.createClient('{{ supabase_url }}', '{{ supabase_anon_key }}');
 
-        async function signInWithGoogle() {
-            const { error } = await supabase.auth.signInWithOAuth({
+        window.signInWithGoogle = async function() {
+            const { error } = await sb.auth.signInWithOAuth({
                 provider: 'google',
                 options: { redirectTo: window.location.origin + '/auth/callback' }
             });
             if (error) console.error('Login error:', error);
-        }
+        };
 
-        supabase.auth.onAuthStateChange((event, session) => {
+        sb.auth.onAuthStateChange((event, session) => {
             if (session) {
                 document.cookie = `access_token=${session.access_token}; path=/; max-age=604800; SameSite=Lax`;
                 window.location.href = '/';

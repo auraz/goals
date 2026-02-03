@@ -8,9 +8,9 @@
 <body>
     <p>Signing in...</p>
     <script>
-        const supabase = window.supabase.createClient('{{ supabase_url }}', '{{ supabase_anon_key }}');
+        const sb = window.supabase.createClient('{{ supabase_url }}', '{{ supabase_anon_key }}');
 
-        supabase.auth.getSession().then(({ data: { session } }) => {
+        sb.auth.getSession().then(({ data: { session } }) => {
             if (session) {
                 document.cookie = `access_token=${session.access_token}; path=/; max-age=604800; SameSite=Lax`;
                 window.location.href = '/';
