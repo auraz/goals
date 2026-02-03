@@ -1,5 +1,3 @@
-const context = new URLSearchParams(window.location.search).get('context') || 'work';
-
 document.addEventListener('DOMContentLoaded', () => {
     initDragDrop();
     initInlineEdit();
@@ -13,7 +11,8 @@ function initDragDrop() {
             e.dataTransfer.setData('text/plain', JSON.stringify({
                 type: e.target.dataset.type,
                 day: e.target.dataset.day,
-                token: e.target.dataset.token
+                token: e.target.dataset.token,
+                context: e.target.dataset.context
             }));
         }
     });
@@ -42,13 +41,13 @@ function initDragDrop() {
             e.preventDefault();
             e.target.classList.remove('drag-over');
             const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-            completeGoal(data.type, data.day, data.token);
+            completeGoal(data.type, data.day, data.token, data.context);
         }
     });
 }
 
-function completeGoal(type, day, token) {
-    const url = type === 'week' ? `/week/complete?token=${token}&context=${context}` : `/day/${day}/complete?token=${token}&context=${context}`;
+function completeGoal(type, day, token, ctx) {
+    const url = type === 'week' ? `/week/complete?token=${token}&context=${ctx}` : `/day/${day}/complete?token=${token}&context=${ctx}`;
     const target = type === 'week' ? '#week-section' : `#day-${day}`;
 
     fetch(url, { method: 'POST' })
@@ -56,7 +55,7 @@ function completeGoal(type, day, token) {
         .then(html => {
             document.querySelector(target).innerHTML = html;
             if (type === 'week') {
-                return fetch(`/?token=${token}&context=${context}`);
+                return fetch(`/?token=${token}&context=${ctx}`);
             }
         })
         .then(r => r && r.text())
@@ -108,8 +107,9 @@ function saveGoalEdit(el, newText) {
     const type = card.dataset.type;
     const day = card.dataset.day;
     const token = card.dataset.token;
+    const ctx = card.dataset.context;
 
-    const url = type === 'week' ? `/week/goal?token=${token}&context=${context}` : `/day/${day}/goal?token=${token}&context=${context}`;
+    const url = type === 'week' ? `/week/goal?token=${token}&context=${ctx}` : `/day/${day}/goal?token=${token}&context=${ctx}`;
     const target = type === 'week' ? '#week-section' : `#day-${day}`;
 
     const formData = new FormData();
@@ -123,7 +123,7 @@ function saveGoalEdit(el, newText) {
         });
 }
 
-function addWeekGoal(el, token) {
+function addWeekGoal(el, token, ctx) {
     const card = document.createElement('div');
     card.className = 'goal-card';
     card.innerHTML = '<span class="goal-card-text" contenteditable="true"></span>';
@@ -137,14 +137,14 @@ function addWeekGoal(el, token) {
         if (text) {
             const formData = new FormData();
             formData.append('text', text);
-            fetch(`/week/goal?token=${token}&context=${context}`, { method: 'POST', body: formData })
+            fetch(`/week/goal?token=${token}&context=${ctx}`, { method: 'POST', body: formData })
                 .then(r => r.text())
                 .then(html => {
                     document.querySelector('#week-section').innerHTML = html;
                     initInlineEdit();
                 });
         } else {
-            card.outerHTML = `<div class="add-goal" onclick="addWeekGoal(this, '${token}')"></div>`;
+            card.outerHTML = `<div class="add-goal" onclick="addWeekGoal(this, '${token}', '${ctx}')">+</div>`;
         }
         textEl.removeEventListener('blur', onBlur);
     });
@@ -154,12 +154,12 @@ function addWeekGoal(el, token) {
             e.preventDefault();
             textEl.blur();
         } else if (e.key === 'Escape') {
-            card.outerHTML = `<div class="add-goal" onclick="addWeekGoal(this, '${token}')"></div>`;
+            card.outerHTML = `<div class="add-goal" onclick="addWeekGoal(this, '${token}', '${ctx}')">+</div>`;
         }
     });
 }
 
-function addDayGoal(el, day, token) {
+function addDayGoal(el, day, token, ctx) {
     const card = document.createElement('div');
     card.className = 'goal-card';
     card.innerHTML = '<span class="goal-card-text" contenteditable="true"></span>';
@@ -173,14 +173,14 @@ function addDayGoal(el, day, token) {
         if (text) {
             const formData = new FormData();
             formData.append('text', text);
-            fetch(`/day/${day}/goal?token=${token}&context=${context}`, { method: 'POST', body: formData })
+            fetch(`/day/${day}/goal?token=${token}&context=${ctx}`, { method: 'POST', body: formData })
                 .then(r => r.text())
                 .then(html => {
                     document.querySelector(`#day-${day}`).innerHTML = html;
                     initInlineEdit();
                 });
         } else {
-            card.outerHTML = `<div class="add-goal" onclick="addDayGoal(this, '${day}', '${token}')"></div>`;
+            card.outerHTML = `<div class="add-goal" onclick="addDayGoal(this, '${day}', '${token}', '${ctx}')">+</div>`;
         }
         textEl.removeEventListener('blur', onBlur);
     });
@@ -190,7 +190,7 @@ function addDayGoal(el, day, token) {
             e.preventDefault();
             textEl.blur();
         } else if (e.key === 'Escape') {
-            card.outerHTML = `<div class="add-goal" onclick="addDayGoal(this, '${day}', '${token}')"></div>`;
+            card.outerHTML = `<div class="add-goal" onclick="addDayGoal(this, '${day}', '${token}', '${ctx}')">+</div>`;
         }
     });
 }
