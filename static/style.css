@@ -10,22 +10,19 @@ body {
 
 .board { max-width: 100%; margin: 0 auto; }
 
-.tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+.tabs { display: flex; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
 
 .tab {
-    padding: 0.5rem 1rem;
-    background: #FFFFFF;
-    border-radius: 8px;
-    text-decoration: none;
-    color: #64748B;
-    font-weight: 500;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    width: 12px;
+    height: 12px;
+    background: #CBD5E1;
+    border-radius: 50%;
     transition: all 0.2s ease;
 }
 
-.tab:hover { color: #3B82F6; }
+.tab:hover { background: #94A3B8; }
 
-.tab.active { background: #3B82F6; color: #FFFFFF; }
+.tab.active { background: #3B82F6; }
 
 .week-section {
     background: #FFFFFF;
