@@ -25,7 +25,7 @@ def get_empty_week() -> dict[str, Any]:
 
 def get_empty_data() -> dict[str, Any]:
     """Return empty data structure with work and personal contexts."""
-    return {"work": get_empty_week(), "personal": get_empty_week()}
+    return {"work": get_empty_week(), "personal": get_empty_week(), "history": {"work": [], "personal": []}}
 
 
 def load_goals(path: Path) -> dict[str, Any]:
@@ -33,8 +33,10 @@ def load_goals(path: Path) -> dict[str, Any]:
     if not path.exists():
         return get_empty_data()
     data = json.loads(path.read_text(encoding="utf-8"))
-    if "work" not in data:  # migrate old single-context format
-        return {"work": data, "personal": get_empty_week()}
+    if "work" not in data:
+        return {"work": data, "personal": get_empty_week(), "history": {"work": [], "personal": []}}
+    if "history" not in data:
+        data["history"] = {"work": [], "personal": []}
     return data
 
 
@@ -43,10 +45,19 @@ def save_goals(path: Path, data: dict[str, Any]) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def has_content(week: dict[str, Any]) -> bool:
+    """Check if week has any goals or completed items."""
+    if week["week_goal"] or week["week_done"]:
+        return True
+    return any(day["goal"] or day["done"] for day in week["days"].values())
+
+
 def check_week_reset(data: dict[str, Any]) -> dict[str, Any]:
-    """Reset each context if current Monday is newer than stored week_start."""
+    """Archive and reset each context if current Monday is newer than stored week_start."""
     current_monday = get_current_monday()
     for ctx in ["work", "personal"]:
         if data[ctx]["week_start"] < current_monday:
+            if has_content(data[ctx]):
+                data["history"][ctx].insert(0, data[ctx])
             data[ctx] = get_empty_week()
     return data

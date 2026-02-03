@@ -9,7 +9,7 @@ Weekly goal tracking web app.
 - Drag goals to drop zone to mark complete
 - Click to edit goals inline
 - Completed goals greyed out
-- Auto-resets each Monday
+- Auto-archives completed weeks, resets each Monday
 - Simple token auth
 
 ## Setup

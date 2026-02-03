@@ -24,14 +24,24 @@ def test_save_and_load_roundtrip(tmp_path: Path) -> None:
     assert loaded["work"]["week_goal"]["text"] == "Зробити фічу"
 
 
-def test_check_week_reset_clears_old_data() -> None:
-    """Week reset clears data when week_start is in the past."""
+def test_check_week_reset_archives_old_data() -> None:
+    """Week reset archives data with content to history."""
     old_data = get_empty_data()
     old_data["work"]["week_start"] = "2020-01-06"
-    old_data["work"]["week_goal"] = {"text": "Old goal", "completed": False}
+    old_data["work"]["week_goal"] = {"text": "Old goal"}
     result = check_week_reset(old_data)
     assert result["work"]["week_goal"] is None
     assert result["work"]["week_start"] > "2020-01-06"
+    assert len(result["history"]["work"]) == 1
+    assert result["history"]["work"][0]["week_goal"]["text"] == "Old goal"
+
+
+def test_check_week_reset_skips_empty_weeks() -> None:
+    """Week reset does not archive empty weeks."""
+    old_data = get_empty_data()
+    old_data["work"]["week_start"] = "2020-01-06"
+    result = check_week_reset(old_data)
+    assert len(result["history"]["work"]) == 0
 
 
 def test_load_goals_migrates_old_format(tmp_path: Path) -> None:
@@ -43,3 +53,4 @@ def test_load_goals_migrates_old_format(tmp_path: Path) -> None:
     result = load_goals(data_file)
     assert result["work"]["week_goal"]["text"] == "Migrated"
     assert result["personal"]["week_goal"] is None
+    assert "history" in result
