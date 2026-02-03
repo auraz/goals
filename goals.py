@@ -23,11 +23,19 @@ def get_empty_week() -> dict[str, Any]:
     }
 
 
+def get_empty_data() -> dict[str, Any]:
+    """Return empty data structure with work and personal contexts."""
+    return {"work": get_empty_week(), "personal": get_empty_week()}
+
+
 def load_goals(path: Path) -> dict[str, Any]:
-    """Load goals from JSON file, create empty if missing."""
+    """Load goals from JSON file, migrate old format if needed."""
     if not path.exists():
-        return get_empty_week()
-    return json.loads(path.read_text(encoding="utf-8"))
+        return get_empty_data()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if "work" not in data:  # migrate old single-context format
+        return {"work": data, "personal": get_empty_week()}
+    return data
 
 
 def save_goals(path: Path, data: dict[str, Any]) -> None:
@@ -36,8 +44,9 @@ def save_goals(path: Path, data: dict[str, Any]) -> None:
 
 
 def check_week_reset(data: dict[str, Any]) -> dict[str, Any]:
-    """Reset data if current Monday is newer than stored week_start."""
+    """Reset each context if current Monday is newer than stored week_start."""
     current_monday = get_current_monday()
-    if data["week_start"] < current_monday:
-        return get_empty_week()
+    for ctx in ["work", "personal"]:
+        if data[ctx]["week_start"] < current_monday:
+            data[ctx] = get_empty_week()
     return data

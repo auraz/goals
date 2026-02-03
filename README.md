@@ -4,6 +4,7 @@ Weekly goal tracking web app.
 
 ## Features
 
+- Separate Work and Personal boards via tabs
 - One week goal + five daily goals (Mon-Fri)
 - Drag goals to drop zone to mark complete
 - Click to edit goals inline

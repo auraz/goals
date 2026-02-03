@@ -1,3 +1,5 @@
+const context = new URLSearchParams(window.location.search).get('context') || 'work';
+
 document.addEventListener('DOMContentLoaded', () => {
     initDragDrop();
     initInlineEdit();
@@ -46,7 +48,7 @@ function initDragDrop() {
 }
 
 function completeGoal(type, day, token) {
-    const url = type === 'week' ? `/week/complete?token=${token}` : `/day/${day}/complete?token=${token}`;
+    const url = type === 'week' ? `/week/complete?token=${token}&context=${context}` : `/day/${day}/complete?token=${token}&context=${context}`;
     const target = type === 'week' ? '#week-section' : `#day-${day}`;
 
     fetch(url, { method: 'POST' })
@@ -54,7 +56,7 @@ function completeGoal(type, day, token) {
         .then(html => {
             document.querySelector(target).innerHTML = html;
             if (type === 'week') {
-                return fetch(`/?token=${token}`);
+                return fetch(`/?token=${token}&context=${context}`);
             }
         })
         .then(r => r && r.text())
@@ -107,7 +109,7 @@ function saveGoalEdit(el, newText) {
     const day = card.dataset.day;
     const token = card.dataset.token;
 
-    const url = type === 'week' ? `/week/goal?token=${token}` : `/day/${day}/goal?token=${token}`;
+    const url = type === 'week' ? `/week/goal?token=${token}&context=${context}` : `/day/${day}/goal?token=${token}&context=${context}`;
     const target = type === 'week' ? '#week-section' : `#day-${day}`;
 
     const formData = new FormData();
@@ -135,7 +137,7 @@ function addWeekGoal(el, token) {
         if (text) {
             const formData = new FormData();
             formData.append('text', text);
-            fetch(`/week/goal?token=${token}`, { method: 'POST', body: formData })
+            fetch(`/week/goal?token=${token}&context=${context}`, { method: 'POST', body: formData })
                 .then(r => r.text())
                 .then(html => {
                     document.querySelector('#week-section').innerHTML = html;
@@ -171,7 +173,7 @@ function addDayGoal(el, day, token) {
         if (text) {
             const formData = new FormData();
             formData.append('text', text);
-            fetch(`/day/${day}/goal?token=${token}`, { method: 'POST', body: formData })
+            fetch(`/day/${day}/goal?token=${token}&context=${context}`, { method: 'POST', body: formData })
                 .then(r => r.text())
                 .then(html => {
                     document.querySelector(`#day-${day}`).innerHTML = html;
