@@ -87,7 +87,9 @@
     function cancel() {
       const fresh = document.createElement(outerTag);
       fresh.className = outerClass.replace(" editing", "");
-      for (const [k, v] of Object.entries(region.dataset)) fresh.dataset[k] = v;
+      for (const [k, v] of Object.entries(region.dataset)) {
+        if (k !== "wired") fresh.dataset[k] = v;
+      }
       fresh.innerHTML = region.innerHTML;
       form.replaceWith(fresh);
       attachHandlers(fresh);
