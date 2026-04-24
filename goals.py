@@ -14,16 +14,10 @@ load_dotenv()
 
 
 def render(text: str) -> str:
-    """Render raw prose with markdown tokens (`*italic*`, `~~strike~~`) to safe HTML.
-
-    Escapes HTML first, then applies strike and italic regex in that order.
-    Only these two tokens are recognized. All other characters render literal.
-    Unclosed tokens remain as literal text.
-    """
-    escaped = html.escape(text, quote=True)
-    with_strike = re.sub(r"~~([^\n]+?)~~", r"<s>\1</s>", escaped)
-    with_italic = re.sub(r"\*([^*\n]+?)\*", r"<em>\1</em>", with_strike)
-    return with_italic
+    """Render prose with *italic* and ~~strike~~ tokens to escaped HTML."""
+    out = html.escape(text, quote=True)
+    out = re.sub(r"~~([^\n]+?)~~", r"<s>\1</s>", out)
+    return re.sub(r"\*([^*\n]+?)\*", r"<em>\1</em>", out)
 
 
 DAYS = ["mon", "tue", "wed", "thu", "fri"]
