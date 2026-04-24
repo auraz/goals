@@ -3,7 +3,7 @@
 import json
 from unittest.mock import MagicMock, patch
 
-from goals import check_week_reset, get_empty_data, get_empty_week, has_content, load_goals, save_goals
+from goals import check_week_reset, get_empty_data, get_empty_week, has_content, load_goals, render, save_goals
 
 
 def _mock_response(result: object) -> MagicMock:
@@ -83,3 +83,55 @@ def test_has_content_detects_day_done() -> None:
 def test_has_content_empty_week() -> None:
     """Has content returns false for empty week."""
     assert not has_content(get_empty_week())
+
+
+def test_renderer_empty_string():
+    """Empty string renders to empty string."""
+    assert render("") == ""
+
+
+def test_renderer_plain_text_unchanged():
+    """Plain text passes through unchanged."""
+    assert render("hello world") == "hello world"
+
+
+def test_renderer_italic_token():
+    """Single-asterisk wrap renders as em."""
+    assert render("*hello*") == "<em>hello</em>"
+
+
+def test_renderer_strike_token():
+    """Double-tilde wrap renders as s."""
+    assert render("~~hello~~") == "<s>hello</s>"
+
+
+def test_renderer_nested_strike_wraps_italic():
+    """Strike outer, italic inner renders nested."""
+    assert render("~~*hello*~~") == "<s><em>hello</em></s>"
+
+
+def test_renderer_nested_italic_wraps_strike():
+    """Italic outer, strike inner renders nested."""
+    assert render("*~~hello~~*") == "<em><s>hello</s></em>"
+
+
+def test_renderer_unclosed_italic_renders_literal():
+    """Unclosed asterisk renders as literal text."""
+    assert render("*unclosed") == "*unclosed"
+
+
+def test_renderer_unclosed_strike_renders_literal():
+    """Unclosed tilde pair renders as literal text."""
+    assert render("~~also unclosed") == "~~also unclosed"
+
+
+def test_renderer_escapes_html():
+    """HTML characters are escaped before token rendering."""
+    assert render("<script>alert('xss')</script>") == "&lt;script&gt;alert(&#x27;xss&#x27;)&lt;/script&gt;"
+
+
+def test_renderer_ignores_other_markdown():
+    """Headers, backticks, links render as literal text."""
+    assert render("# not a header") == "# not a header"
+    assert render("`code`") == "`code`"
+    assert render("[link](url)") == "[link](url)"

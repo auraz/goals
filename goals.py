@@ -1,7 +1,9 @@
 """Goals data management with Upstash Redis storage."""
 
+import html
 import json
 import os
+import re
 from datetime import date, timedelta
 from typing import Any
 
@@ -9,6 +11,20 @@ import httpx
 from dotenv import load_dotenv
 
 load_dotenv()
+
+
+def render(text: str) -> str:
+    """Render raw prose with markdown tokens (`*italic*`, `~~strike~~`) to safe HTML.
+
+    Escapes HTML first, then applies strike and italic regex in that order.
+    Only these two tokens are recognized. All other characters render literal.
+    Unclosed tokens remain as literal text.
+    """
+    escaped = html.escape(text, quote=True)
+    with_strike = re.sub(r"~~([^\n]+?)~~", r"<s>\1</s>", escaped)
+    with_italic = re.sub(r"\*([^*\n]+?)\*", r"<em>\1</em>", with_strike)
+    return with_italic
+
 
 DAYS = ["mon", "tue", "wed", "thu", "fri"]
 KEY = "goals"
