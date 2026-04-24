@@ -1,0 +1,12 @@
+{% set state = day_states[day] %}
+{% if is_current %}
+<div class="day day--{{ state }}" data-day="{{ day }}" data-region="day" data-raw="{{ raw_days[day]|e }}" hx-put="/day/{{ day }}" hx-swap="outerHTML" hx-trigger="save">
+  <span class="day-name">{{ day|capitalize }}.</span>
+  {% if rendered_days[day] %}{{ rendered_days[day]|safe }}{% else %}<span class="placeholder">—</span>{% endif %}
+</div>
+{% else %}
+<div class="day day--past day--archived">
+  <span class="day-name">{{ day|capitalize }}.</span>
+  {% if rendered_days[day] %}{{ rendered_days[day]|safe }}{% else %}<span class="placeholder">—</span>{% endif %}
+</div>
+{% endif %}

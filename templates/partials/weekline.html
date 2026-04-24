@@ -1,0 +1,9 @@
+{% if is_current %}
+<div class="weekline" data-region="week-goal" data-raw="{{ week_goal_raw|e }}" hx-put="/week/goal" hx-swap="outerHTML" hx-trigger="save">
+  {% if week_goal_rendered %}{{ week_goal_rendered|safe }}{% else %}<span class="placeholder">—</span>{% endif %}
+</div>
+{% else %}
+<div class="weekline weekline--archived">
+  {% if week_goal_rendered %}{{ week_goal_rendered|safe }}{% else %}<span class="placeholder">—</span>{% endif %}
+</div>
+{% endif %}
