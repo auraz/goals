@@ -69,38 +69,42 @@
 
     <h2>How it works</h2>
 
-    <p>Pick one thing you want to do this week. Pick up to one thing for each weekday. When you complete something, drag it to the done zone. On Monday morning, last week's board archives itself and you start over.</p>
+    <p>Write one sentence for the week. Write each weekday as a paragraph. Mark a phrase done by wrapping it in <code>~~strike~~</code>. Mark a phrase personal by wrapping it in <code>*italic*</code>. A two-button toolbar and <code>&#8984;I</code> / <code>&#8984;D</code> handle the wrapping. On Monday morning, last week's page archives itself and you start over.</p>
 
     <p>Here is the entire data shape:</p>
 
 <pre><code>{
-  "work":     { "week_goal": {"text": "..."}, "days": {"mon": {...}}, "week_done": null },
-  "personal": { "week_goal": {"text": "..."}, "days": {"mon": {...}}, "week_done": null },
-  "history":  { "work": [&lt;past weeks&gt;], "personal": [&lt;past weeks&gt;] }
+  "week_start": "2026-04-20",
+  "week_goal":  "Ship v2 pricing, *finish the bookshelf*.",
+  "days": {
+    "mon": "~~Perf convos~~. *Sanded two shelves*.",
+    "tue": "...", "wed": "...", "thu": "...", "fri": "..."
+  },
+  "history": [ &lt;past weeks&gt; ]
 }
 </code></pre>
 
-    <p>If a goal does not fit one of those slots, it does not exist this week. That is the point.</p>
+    <p>If a thought does not fit one of those five paragraphs, it does not exist this week. That is the point.</p>
 
     <h2>Why these constraints</h2>
 
     <ul>
-        <li><b>One week-goal</b> because two are already a backlog.</li>
-        <li><b>Five day-goals</b> because Mon&ndash;Fri is when I work and weekends I refuse to plan.</li>
-        <li><b>Two contexts</b> because Work and Personal are the only categories I have ever consistently respected.</li>
-        <li><b>Drag to complete</b> because clicking a checkbox feels like nothing. Moving a thing to a different place feels like finishing.</li>
-        <li><b>Auto-archive every Monday</b> because if a goal is two weeks old, it failed. Pretending otherwise is how task lists become graveyards.</li>
+        <li><b>One week-goal sentence</b> because two are already a backlog.</li>
+        <li><b>Five day-paragraphs</b> because Mon&ndash;Fri is when I work and weekends I refuse to plan.</li>
+        <li><b>Prose, not a task list</b> because writing down what the day is stays honest; a list of tasks lies about how work actually happens.</li>
+        <li><b>Two tokens &mdash; <code>*italic*</code> and <code>~~strike~~</code></b> because work is roman, personal is italic, done is quiet. That is all the structure a week needs.</li>
+        <li><b>Auto-archive every Monday</b> because if a phrase is two weeks old, it failed. Pretending otherwise is how task lists become graveyards.</li>
     </ul>
 
     <h2>The stack</h2>
 
-    <p>FastAPI, Jinja2, htmx, Upstash Redis, HTTP Basic Auth. Sitting on Fly.io behind Cloudflare. About 230 lines of Python. One file for routes, one for storage, one HTML template, three partials, one CSS file. Deploys in under thirty seconds. Costs nothing.</p>
+    <p>FastAPI, Jinja2, htmx, Upstash Redis, HTTP Basic Auth. Sitting on Fly.io behind Cloudflare. About 200 lines of Python. One file for routes, one for storage, one HTML template, two partials, one CSS file, one JS file. Deploys in under thirty seconds. Costs nothing.</p>
 
     <p>It is a single-user app. There is one shared Basic Auth credential. If you want one for yourself, fork it and set your own.</p>
 
     <h2>What it is not</h2>
 
-    <p>Not a project manager. Not a calendar. Not a habit tracker. No tags, labels, priorities, due times, dependencies, repeating tasks, sub-tasks, attachments, notifications, or AI features. There is no roadmap. The point is the floor, not the ceiling.</p>
+    <p>Not a project manager. Not a calendar. Not a habit tracker. Not a journal with tags. No categories, labels, priorities, due times, dependencies, repeating tasks, sub-tasks, attachments, notifications, search, or AI features. There is no roadmap. The point is the floor, not the ceiling.</p>
 
     <hr>
 
