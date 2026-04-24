@@ -26,6 +26,8 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 security = HTTPBasic()
 
+STATIC_VERSION = str(int(max(os.path.getmtime(f"static/{f}") for f in ("style.css", "app.js"))))
+
 
 def auth(creds: HTTPBasicCredentials = Depends(security)) -> None:
     """Verify HTTP Basic credentials against env-configured user/pass."""
@@ -57,7 +59,8 @@ async def index(request: Request, _: None = Depends(auth), context: str = Query(
     week = max(0, min(week, max_week))
     week_data = data[context] if week == 0 else history[week - 1]
     is_current = week == 0
-    ctx = {"data": week_data, "context": context, "week": week, "max_week": max_week, "is_current": is_current, "dateline": dateline(week_data["week_start"])}
+    ctx = {"data": week_data, "context": context, "week": week, "max_week": max_week, "is_current": is_current}
+    ctx |= {"dateline": dateline(week_data["week_start"]), "v": STATIC_VERSION}
     return templates.TemplateResponse(request, "index.html", ctx)
 
 
