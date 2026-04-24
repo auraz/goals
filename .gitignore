@@ -9,3 +9,4 @@ data.json
 .playwright-mcp/
 .orchestra/
 .superpowers/
+pre-migration-snapshot.json
