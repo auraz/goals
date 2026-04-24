@@ -2,9 +2,9 @@
 
 import json
 from datetime import date
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
-from goals import DAYS, check_week_reset, classify_day, get_empty_data, get_empty_week, has_content, load_goals, render, save_goals
+from goals import DAYS, check_week_reset, classify_day, has_content, load_goals, render, save_goals
 
 
 def _mock_response(result: object) -> MagicMock:
@@ -15,75 +15,83 @@ def _mock_response(result: object) -> MagicMock:
     return r
 
 
-@patch("goals.httpx.get")
-def test_load_goals_creates_empty_when_missing(mock_get: MagicMock) -> None:
-    """Load creates empty data when key has no value."""
-    mock_get.return_value = _mock_response(None)
-    result = load_goals()
-    assert result["work"]["week_goal"] is None
-    assert "mon" in result["work"]["days"]
-    assert result["personal"]["week_goal"] is None
+def test_load_goals_returns_empty_when_missing(monkeypatch):
+    """Missing Redis key yields a canonical empty blob."""
+    monkeypatch.setattr("goals._request", lambda *a, **k: None)
+    data = load_goals()
+    assert data["week_goal"] == ""
+    assert data["history"] == []
+    assert all(data["days"][d] == "" for d in DAYS)
 
 
-@patch("goals.httpx.get")
-def test_load_goals_parses_stored_json(mock_get: MagicMock) -> None:
-    """Load parses Upstash JSON-string payload back into a dict."""
-    data = get_empty_data()
-    data["work"]["week_goal"] = {"text": "Test goal"}
-    mock_get.return_value = _mock_response(json.dumps(data))
-    loaded = load_goals()
-    assert loaded["work"]["week_goal"]["text"] == "Test goal"
+def test_load_goals_parses_stored_json(monkeypatch):
+    """Stored JSON string is parsed into a dict."""
+    stored = {"week_start": "2026-04-20", "week_goal": "ship", "days": {d: "" for d in DAYS}, "history": []}
+    monkeypatch.setattr("goals._request", lambda *a, **k: json.dumps(stored))
+    data = load_goals()
+    assert data["week_goal"] == "ship"
 
 
-@patch("goals.httpx.post")
-def test_save_goals_posts_json_body(mock_post: MagicMock) -> None:
-    """Save serializes data and POSTs to /set/<key>."""
-    mock_post.return_value = _mock_response("OK")
-    data = get_empty_data()
-    data["work"]["week_goal"] = {"text": "Persist me"}
-    save_goals(data)
-    args, kwargs = mock_post.call_args
-    assert args[0].endswith("/set/goals")
-    assert json.loads(kwargs["content"])["work"]["week_goal"]["text"] == "Persist me"
+def test_save_goals_posts_json_body(monkeypatch):
+    """save_goals sends the blob as a JSON-encoded POST body."""
+    captured = {}
+
+    def fake_request(*path, body=None):
+        captured["body"] = body
+        return "OK"
+
+    monkeypatch.setattr("goals._request", fake_request)
+    save_goals({"week_start": "2026-04-20", "week_goal": "x", "days": {d: "" for d in DAYS}, "history": []})
+    assert json.loads(captured["body"])["week_goal"] == "x"
 
 
-def test_check_week_reset_archives_old_data() -> None:
-    """Week reset archives data with content to history."""
-    old_data = get_empty_data()
-    old_data["work"]["week_start"] = "2020-01-06"
-    old_data["work"]["week_goal"] = {"text": "Old goal"}
-    result = check_week_reset(old_data)
-    assert result["work"]["week_goal"] is None
-    assert result["work"]["week_start"] > "2020-01-06"
-    assert len(result["history"]["work"]) == 1
-    assert result["history"]["work"][0]["week_goal"]["text"] == "Old goal"
+def test_has_content_detects_week_goal():
+    """A non-empty week_goal counts as content."""
+    week = {"week_start": "2026-04-20", "week_goal": "ship", "days": {d: "" for d in DAYS}}
+    assert has_content(week) is True
 
 
-def test_check_week_reset_skips_empty_weeks() -> None:
-    """Week reset does not archive empty weeks."""
-    old_data = get_empty_data()
-    old_data["work"]["week_start"] = "2020-01-06"
-    result = check_week_reset(old_data)
-    assert len(result["history"]["work"]) == 0
+def test_has_content_detects_day_prose():
+    """Non-empty prose on any day counts as content."""
+    week = {"week_start": "2026-04-20", "week_goal": "", "days": {**{d: "" for d in DAYS}, "wed": "something"}}
+    assert has_content(week) is True
 
 
-def test_has_content_detects_week_goal() -> None:
-    """Has content returns true when week has goal."""
-    week = get_empty_week()
-    week["week_goal"] = {"text": "Goal"}
-    assert has_content(week)
+def test_has_content_empty_week():
+    """A truly empty week reports no content."""
+    week = {"week_start": "2026-04-20", "week_goal": "", "days": {d: "" for d in DAYS}}
+    assert has_content(week) is False
 
 
-def test_has_content_detects_day_done() -> None:
-    """Has content returns true when day has completed items."""
-    week = get_empty_week()
-    week["days"]["mon"]["done"].append({"text": "Done"})
-    assert has_content(week)
+def test_check_week_reset_archives_old_week(monkeypatch):
+    """A stale current week rotates into history; current is replaced by empty."""
+    monkeypatch.setattr("goals.get_current_monday", lambda: "2026-04-20")
+    data = {"week_start": "2026-04-13", "week_goal": "last", "days": {**{d: "" for d in DAYS}, "mon": "mon prose"}, "history": []}
+    reset = check_week_reset(data)
+    assert len(reset["history"]) == 1
+    assert reset["history"][0]["week_start"] == "2026-04-13"
+    assert reset["history"][0]["week_goal"] == "last"
+    assert reset["week_start"] == "2026-04-20"
+    assert reset["week_goal"] == ""
+    assert all(reset["days"][d] == "" for d in DAYS)
 
 
-def test_has_content_empty_week() -> None:
-    """Has content returns false for empty week."""
-    assert not has_content(get_empty_week())
+def test_check_week_reset_skips_empty_weeks(monkeypatch):
+    """An empty stale week is not archived — just replaced."""
+    monkeypatch.setattr("goals.get_current_monday", lambda: "2026-04-20")
+    data = {"week_start": "2026-04-13", "week_goal": "", "days": {d: "" for d in DAYS}, "history": []}
+    reset = check_week_reset(data)
+    assert reset["history"] == []
+    assert reset["week_start"] == "2026-04-20"
+
+
+def test_check_week_reset_preserves_current_week(monkeypatch):
+    """A current-week blob is returned unchanged."""
+    monkeypatch.setattr("goals.get_current_monday", lambda: "2026-04-20")
+    data = {"week_start": "2026-04-20", "week_goal": "in progress", "days": {d: "" for d in DAYS}, "history": []}
+    reset = check_week_reset(data)
+    assert reset["week_goal"] == "in progress"
+    assert reset["history"] == []
 
 
 def test_renderer_empty_string():

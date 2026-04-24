@@ -60,28 +60,23 @@ def get_current_monday() -> str:
 
 
 def get_empty_week() -> dict[str, Any]:
-    """Return empty week data structure."""
-    return {
-        "week_start": get_current_monday(),
-        "week_goal": None,
-        "days": {day: {"goal": None, "done": []} for day in DAYS},
-        "week_done": None,
-    }
+    """Return an empty week blob (no history field — that lives at top level)."""
+    return {"week_start": get_current_monday(), "week_goal": "", "days": {d: "" for d in DAYS}}
 
 
 def get_empty_data() -> dict[str, Any]:
-    """Return empty data structure with work and personal contexts."""
-    return {"work": get_empty_week(), "personal": get_empty_week(), "history": {"work": [], "personal": []}}
+    """Return an empty top-level blob: one week + a flat history list."""
+    return {**get_empty_week(), "history": []}
 
 
 def load_goals() -> dict[str, Any]:
-    """Load goals blob from Upstash."""
+    """Load goals blob from Upstash; return empty blob if missing."""
     raw = _request("get", KEY)
     if not raw:
         return get_empty_data()
     data = json.loads(raw) if isinstance(raw, str) else raw
     if "history" not in data:
-        data["history"] = {"work": [], "personal": []}
+        data["history"] = []
     return data
 
 
@@ -91,18 +86,21 @@ def save_goals(data: dict[str, Any]) -> None:
 
 
 def has_content(week: dict[str, Any]) -> bool:
-    """Check if week has any goals or completed items."""
-    if week["week_goal"] or week["week_done"]:
+    """Check whether a week has any week-goal or day prose."""
+    if week["week_goal"]:
         return True
-    return any(day["goal"] or day["done"] for day in week["days"].values())
+    return any(week["days"][d] for d in DAYS)
 
 
 def check_week_reset(data: dict[str, Any]) -> dict[str, Any]:
-    """Archive and reset each context if current Monday is newer than stored week_start."""
+    """Rotate the current week into history if its week_start predates this Monday."""
     current_monday = get_current_monday()
-    for ctx in ["work", "personal"]:
-        if data[ctx]["week_start"] < current_monday:
-            if has_content(data[ctx]):
-                data["history"][ctx].insert(0, data[ctx])
-            data[ctx] = get_empty_week()
+    if data["week_start"] < current_monday:
+        current_week = {"week_start": data["week_start"], "week_goal": data["week_goal"], "days": data["days"]}
+        if has_content(current_week):
+            data["history"].insert(0, current_week)
+        empty = get_empty_week()
+        data["week_start"] = empty["week_start"]
+        data["week_goal"] = empty["week_goal"]
+        data["days"] = empty["days"]
     return data
