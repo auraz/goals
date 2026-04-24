@@ -6,7 +6,9 @@ product
 
 ## Users
 
-One user — Oleksandr, an engineering manager based in Kyiv. Opens the app in the morning at a desk, usually with coffee, to look at the week ahead and to mark things done through the day. Runs it again in the evening or end-of-week to reflect. Never used by anyone else. No sharing, no teams, no onboarding of strangers. Ukrainian and English reader.
+One user per deployment — Oleksandr, an engineering manager based in Kyiv. Opens the app in the morning at a desk, usually with coffee, to look at the week ahead and to mark things done through the day. Runs it again in the evening or end-of-week to reflect. Ukrainian and English reader.
+
+The repo is public and built to be forked. Anyone who wants the same shape for themselves can run their own instance. This is not a hosted product: no accounts, no multi-tenant data, no support, no invitations. One deployment, one user, per fork. Sharing a deployment is not a feature and will not become one.
 
 ## Product Purpose
 

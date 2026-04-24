@@ -1,4 +1,4 @@
-"""Tests for FastAPI app."""
+"""Tests for FastAPI app — prose bulletin routes."""
 
 import base64
 import json
@@ -20,7 +20,7 @@ AUTH = {"Authorization": "Basic " + base64.b64encode(b"test:secret").decode()}
 
 
 def _mock_pair(stored: dict | None = None) -> tuple[MagicMock, MagicMock]:
-    """Build httpx.get/httpx.post mocks for the upstash REST calls."""
+    """Build httpx.get/httpx.post mocks for the Upstash REST calls."""
     get_mock = MagicMock()
     get_mock.return_value.json.return_value = {"result": json.dumps(stored) if stored else None}
     get_mock.return_value.raise_for_status = MagicMock()
@@ -56,45 +56,58 @@ def test_valid_auth_returns_200(get_mock: MagicMock, post_mock: MagicMock) -> No
 
 @patch("goals.httpx.post")
 @patch("goals.httpx.get")
-def test_set_week_goal(get_mock: MagicMock, post_mock: MagicMock) -> None:
-    """POST /week/goal sets the week goal."""
+def test_put_week_goal_saves_prose(get_mock: MagicMock, post_mock: MagicMock) -> None:
+    """PUT /week/goal stores the prose and returns the rendered partial."""
     g, p = _mock_pair()
     get_mock.side_effect = g
     post_mock.side_effect = p
-    response = client.post("/week/goal", data={"text": "Test goal"}, headers=AUTH)
+    response = client.put("/week/goal", data={"text": "Ship v2, *finish shelf*"}, headers=AUTH)
     assert response.status_code == 200
+    assert "<em>finish shelf</em>" in response.text
 
 
 @patch("goals.httpx.post")
 @patch("goals.httpx.get")
-def test_complete_week_goal(get_mock: MagicMock, post_mock: MagicMock) -> None:
-    """POST /week/complete moves goal to week_done."""
-    data = get_empty_data()
-    data["work"]["week_goal"] = {"text": "Complete me"}
-    g, p = _mock_pair(stored=data)
+def test_put_day_saves_prose(get_mock: MagicMock, post_mock: MagicMock) -> None:
+    """PUT /day/{day} stores prose and returns the rendered day partial."""
+    g, p = _mock_pair()
     get_mock.side_effect = g
     post_mock.side_effect = p
-    response = client.post("/week/complete", headers=AUTH)
+    response = client.put("/day/mon", data={"text": "~~done~~ and *personal*"}, headers=AUTH)
     assert response.status_code == 200
+    assert "<s>done</s>" in response.text
+    assert "<em>personal</em>" in response.text
 
 
 @patch("goals.httpx.post")
 @patch("goals.httpx.get")
-def test_set_day_goal(get_mock: MagicMock, post_mock: MagicMock) -> None:
-    """POST /day/{day}/goal sets the day goal."""
+def test_put_day_invalid_slug_returns_400(get_mock: MagicMock, post_mock: MagicMock) -> None:
+    """PUT /day/xyz for a bad slug returns 400."""
     g, p = _mock_pair()
     get_mock.side_effect = g
     post_mock.side_effect = p
-    response = client.post("/day/mon/goal", data={"text": "Monday task"}, headers=AUTH)
-    assert response.status_code == 200
-
-
-@patch("goals.httpx.post")
-@patch("goals.httpx.get")
-def test_invalid_day_returns_400(get_mock: MagicMock, post_mock: MagicMock) -> None:
-    """POST to invalid day slug returns 400."""
-    g, p = _mock_pair()
-    get_mock.side_effect = g
-    post_mock.side_effect = p
-    response = client.post("/day/xyz/goal", data={"text": "x"}, headers=AUTH)
+    response = client.put("/day/xyz", data={"text": "x"}, headers=AUTH)
     assert response.status_code == 400
+
+
+@patch("goals.httpx.post")
+@patch("goals.httpx.get")
+def test_index_renders_rendered_days(get_mock: MagicMock, post_mock: MagicMock) -> None:
+    """Index response contains rendered tokens for stored prose."""
+    stored = get_empty_data()
+    stored["days"]["mon"] = "*italic* and ~~done~~"
+    g, p = _mock_pair(stored=stored)
+    get_mock.side_effect = g
+    post_mock.side_effect = p
+    response = client.get("/", headers=AUTH)
+    assert response.status_code == 200
+    assert "<em>italic</em>" in response.text
+    assert "<s>done</s>" in response.text
+
+
+@patch("goals.httpx.post")
+@patch("goals.httpx.get")
+def test_pr_public_no_auth(get_mock: MagicMock, post_mock: MagicMock) -> None:
+    """GET /pr is public — no auth required."""
+    response = client.get("/pr")
+    assert response.status_code == 200

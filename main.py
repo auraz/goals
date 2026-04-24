@@ -1,4 +1,4 @@
-"""Goals tracker web app."""
+"""Goals tracker web app — prose bulletin form."""
 
 import os
 import secrets
@@ -11,13 +11,14 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from goals import DAYS, check_week_reset, load_goals, save_goals
+from goals import DAYS, check_week_reset, classify_day, load_goals, render, save_goals
 
 
 def dateline(week_start_iso: str) -> dict[str, str]:
     """Return editorial dateline parts for a week-start ISO date."""
     d = date.fromisoformat(week_start_iso)
     return {"week_number": f"{d.isocalendar().week:02d}", "date_long": d.strftime("%d %b %Y").upper()}
+
 
 load_dotenv()
 
@@ -50,78 +51,57 @@ async def pr(request: Request) -> HTMLResponse:
 
 
 @app.get("/", response_class=HTMLResponse)
-async def index(request: Request, _: None = Depends(auth), context: str = Query(default="work"), week: int = Query(default=0)) -> HTMLResponse:
-    """Render goals board."""
+async def index(request: Request, _: None = Depends(auth), week: int = Query(default=0)) -> HTMLResponse:
+    """Render the bulletin for the live week or an archived week (read-only)."""
     data = check_week_reset(load_goals())
     save_goals(data)
-    history = data["history"][context]
+    history = data["history"]
     max_week = len(history)
     week = max(0, min(week, max_week))
-    week_data = data[context] if week == 0 else history[week - 1]
     is_current = week == 0
-    ctx = {"data": week_data, "context": context, "week": week, "max_week": max_week, "is_current": is_current}
-    ctx |= {"dateline": dateline(week_data["week_start"]), "v": STATIC_VERSION}
+    week_data = data if is_current else history[week - 1]
+    today = date.today()
+    day_states = {d: classify_day(d, today, is_archived=not is_current) for d in DAYS}
+    rendered_days = {d: render(week_data["days"][d]) for d in DAYS}
+    raw_days = {d: week_data["days"][d] for d in DAYS}
+    ctx = {
+        "week_goal_raw": week_data["week_goal"],
+        "week_goal_rendered": render(week_data["week_goal"]),
+        "raw_days": raw_days,
+        "rendered_days": rendered_days,
+        "day_states": day_states,
+        "week": week,
+        "max_week": max_week,
+        "is_current": is_current,
+        "dateline": dateline(week_data["week_start"]),
+        "v": STATIC_VERSION,
+    }
     return templates.TemplateResponse(request, "index.html", ctx)
 
 
-@app.post("/week/goal", response_class=HTMLResponse)
-async def set_week_goal(request: Request, _: None = Depends(auth), context: str = Query(default="work"), text: str = Form(...)) -> HTMLResponse:
-    """Set week goal text."""
-    data = check_week_reset(load_goals())
-    data[context]["week_goal"] = {"text": text}
-    save_goals(data)
-    return templates.TemplateResponse(request, "partials/week_goal.html", {"data": data[context], "context": context, "is_current": True})
-
-
 @app.put("/week/goal", response_class=HTMLResponse)
-async def edit_week_goal(request: Request, _: None = Depends(auth), context: str = Query(default="work"), text: str = Form(...)) -> HTMLResponse:
-    """Update week goal text."""
+async def put_week_goal(request: Request, _: None = Depends(auth), text: str = Form("")) -> HTMLResponse:
+    """Save the week-goal prose, return the rendered weekline partial."""
     data = check_week_reset(load_goals())
-    if data[context]["week_goal"]:
-        data[context]["week_goal"]["text"] = text
-        save_goals(data)
-    return templates.TemplateResponse(request, "partials/week_section.html", {"data": data[context], "context": context, "is_current": True})
-
-
-@app.post("/week/complete", response_class=HTMLResponse)
-async def complete_week_goal(request: Request, _: None = Depends(auth), context: str = Query(default="work")) -> HTMLResponse:
-    """Move week goal to done."""
-    data = check_week_reset(load_goals())
-    if data[context]["week_goal"]:
-        data[context]["week_done"] = {"text": data[context]["week_goal"]["text"]}
-        data[context]["week_goal"] = None
+    data["week_goal"] = text
     save_goals(data)
-    return templates.TemplateResponse(request, "partials/week_section.html", {"data": data[context], "context": context, "is_current": True})
+    ctx = {"week_goal_raw": text, "week_goal_rendered": render(text), "is_current": True}
+    return templates.TemplateResponse(request, "partials/weekline.html", ctx)
 
 
-@app.post("/day/{day}/goal", response_class=HTMLResponse)
-async def set_day_goal(request: Request, day: str, _: None = Depends(auth), context: str = Query(default="work"), text: str = Form(...)) -> HTMLResponse:
-    """Set day goal text."""
+@app.put("/day/{day}", response_class=HTMLResponse)
+async def put_day(request: Request, day: str, _: None = Depends(auth), text: str = Form("")) -> HTMLResponse:
+    """Save the prose for one weekday, return the rendered day partial."""
     check_day(day)
     data = check_week_reset(load_goals())
-    data[context]["days"][day]["goal"] = {"text": text}
+    data["days"][day] = text
     save_goals(data)
-    return templates.TemplateResponse(request, "partials/day_column.html", {"day": day, "day_data": data[context]["days"][day], "context": context, "is_current": True})
-
-
-@app.put("/day/{day}/goal", response_class=HTMLResponse)
-async def edit_day_goal(request: Request, day: str, _: None = Depends(auth), context: str = Query(default="work"), text: str = Form(...)) -> HTMLResponse:
-    """Update day goal text."""
-    check_day(day)
-    data = check_week_reset(load_goals())
-    if data[context]["days"][day]["goal"]:
-        data[context]["days"][day]["goal"]["text"] = text
-        save_goals(data)
-    return templates.TemplateResponse(request, "partials/day_column.html", {"day": day, "day_data": data[context]["days"][day], "context": context, "is_current": True})
-
-
-@app.post("/day/{day}/complete", response_class=HTMLResponse)
-async def complete_day_goal(request: Request, day: str, _: None = Depends(auth), context: str = Query(default="work")) -> HTMLResponse:
-    """Move day goal to done."""
-    check_day(day)
-    data = check_week_reset(load_goals())
-    if data[context]["days"][day]["goal"]:
-        data[context]["days"][day]["done"].append({"text": data[context]["days"][day]["goal"]["text"]})
-        data[context]["days"][day]["goal"] = None
-    save_goals(data)
-    return templates.TemplateResponse(request, "partials/day_column.html", {"day": day, "day_data": data[context]["days"][day], "context": context, "is_current": True})
+    today = date.today()
+    ctx = {
+        "day": day,
+        "raw_days": {day: text},
+        "rendered_days": {day: render(text)},
+        "day_states": {day: classify_day(day, today)},
+        "is_current": True,
+    }
+    return templates.TemplateResponse(request, "partials/day.html", ctx)

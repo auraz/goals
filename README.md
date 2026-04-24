@@ -4,13 +4,13 @@ Weekly goal tracking web app. Single user.
 
 ## Features
 
-- Separate Work and Personal boards via tabs
-- One week goal + five daily goals (Mon-Fri)
-- Drag goals to drop zone to mark complete
-- Click to edit goals inline
-- Completed goals greyed out
-- Auto-archives completed weeks, resets each Monday
-- Week navigation with `<` / `>` arrows
+- Editorial weekly bulletin — one week-goal sentence + five day-paragraphs (Mon-Fri)
+- Each day is free-form prose, not a task list
+- Two inline tokens: `*phrase*` renders italic (personal), `~~phrase~~` renders strike-through (done)
+- Toolbar buttons `italic` / `done` and keyboard shortcuts `⌘I` / `⌘D` wrap the current selection
+- Click any region to edit; blur or `⌘↵` saves, `Esc` cancels
+- Time-aware rendering: today reads heavier with an oxblood day-name, past days fade, future days sit between
+- Auto-archives completed weeks each Monday; week navigation via `<` / `>` arrows (read-only history)
 - HTTP Basic Auth, single shared credential
 
 ## Setup
