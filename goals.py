@@ -21,6 +21,23 @@ def render(text: str) -> str:
 
 
 DAYS = ["mon", "tue", "wed", "thu", "fri"]
+
+
+def classify_day(day: str, today: date, is_archived: bool = False) -> str:
+    """Return 'past', 'today', or 'future' for a weekday slug relative to today."""
+    if is_archived:
+        return "past"
+    weekday = today.weekday()
+    if weekday >= 5:
+        return "past"
+    index = DAYS.index(day)
+    if index < weekday:
+        return "past"
+    if index == weekday:
+        return "today"
+    return "future"
+
+
 KEY = "goals"
 
 

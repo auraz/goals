@@ -1,9 +1,10 @@
 """Tests for goals data module."""
 
 import json
+from datetime import date
 from unittest.mock import MagicMock, patch
 
-from goals import check_week_reset, get_empty_data, get_empty_week, has_content, load_goals, render, save_goals
+from goals import DAYS, check_week_reset, classify_day, get_empty_data, get_empty_week, has_content, load_goals, render, save_goals
 
 
 def _mock_response(result: object) -> MagicMock:
@@ -135,3 +136,39 @@ def test_renderer_ignores_other_markdown():
     assert render("# not a header") == "# not a header"
     assert render("`code`") == "`code`"
     assert render("[link](url)") == "[link](url)"
+
+
+def test_classify_today():
+    """The weekday matching today is classified as 'today'."""
+    wed = date(2026, 4, 22)  # Wednesday
+    assert classify_day("wed", wed) == "today"
+
+
+def test_classify_past_days():
+    """Weekdays before today's index are 'past'."""
+    wed = date(2026, 4, 22)
+    assert classify_day("mon", wed) == "past"
+    assert classify_day("tue", wed) == "past"
+
+
+def test_classify_future_days():
+    """Weekdays after today's index are 'future'."""
+    wed = date(2026, 4, 22)
+    assert classify_day("thu", wed) == "future"
+    assert classify_day("fri", wed) == "future"
+
+
+def test_classify_weekend_all_past():
+    """Sat/Sun: all five weekdays render as 'past'."""
+    sat = date(2026, 4, 25)
+    sun = date(2026, 4, 26)
+    for d in DAYS:
+        assert classify_day(d, sat) == "past"
+        assert classify_day(d, sun) == "past"
+
+
+def test_classify_archived_week_all_past():
+    """Archived weeks render all days as 'past' regardless of today."""
+    wed = date(2026, 4, 22)
+    for d in DAYS:
+        assert classify_day(d, wed, is_archived=True) == "past"
