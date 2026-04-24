@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Why I tore Supabase out of my one-user side project</title>
+    <meta name="description" content="Migrating a single-user goal tracker from Supabase Auth + Postgres to HTTP Basic Auth + Upstash Redis. -1158 +237 lines, 30 minutes.">
+    <style>
+        :root {
+            --fg: #1a1a1a;
+            --muted: #666;
+            --accent: #0a4f8a;
+            --bg: #fdfdfc;
+            --code-bg: #f4f4f0;
+            --border: #e5e5e0;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root { --fg: #e8e6e0; --muted: #999; --accent: #6cb6ff; --bg: #161613; --code-bg: #22221e; --border: #2c2c28; }
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+            color: var(--fg);
+            background: var(--bg);
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 6rem;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+        h1 { font-size: 1.5rem; line-height: 1.3; margin: 0 0 1.5rem; font-weight: 600; }
+        h2 { font-size: 1.05rem; margin: 2.5rem 0 1rem; font-weight: 600; }
+        p { margin: 0 0 1rem; }
+        a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+        a:hover { text-decoration-thickness: 2px; }
+        code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 3px; font-size: 0.9em; }
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 1rem;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 0 0 1.5rem;
+        }
+        pre code { background: transparent; padding: 0; }
+        hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0 1.5rem; }
+        .meta { color: var(--muted); font-size: 13px; margin-bottom: 2.5rem; }
+        .sig { color: var(--muted); margin-top: 2rem; }
+    </style>
+</head>
+<body>
+    <h1>Why I tore Supabase out of my one-user side project</h1>
+    <div class="meta">Oleksandr · 2026</div>
+
+    <p>Goals is a weekly goal tracker. One user uses it: me. Last week it had Supabase Auth (Google OAuth flow with redirect callbacks), Supabase Postgres for storage, and a table holding exactly one row. That row was a JSONB blob.</p>
+
+    <p>Today it has HTTP Basic Auth and Upstash Redis. The diff is <code>-1158 +237</code>. It took thirty minutes.</p>
+
+    <p>Here is the entire auth layer now:</p>
+
+<pre><code>def auth(creds: HTTPBasicCredentials = Depends(security)) -&gt; None:
+    user_ok = secrets.compare_digest(creds.username, os.environ["BASIC_USER"])
+    pass_ok = secrets.compare_digest(creds.password, os.environ["BASIC_PASS"])
+    if not (user_ok and pass_ok):
+        raise HTTPException(status_code=401, headers={"WWW-Authenticate": "Basic"})
+</code></pre>
+
+    <p>Five lines. No callback page, no JS SDK, no token refresh, no <code>templates/login.html</code>, no redirect URL allowlist to maintain. The browser handles the credential prompt natively because that is what the <code>WWW-Authenticate</code> header is for. I had forgotten browsers do this.</p>
+
+    <h2>The thing I was actually paying for</h2>
+
+    <p>Supabase Auth gives you OAuth providers, magic links, MFA, row-level security keyed to JWT claims, a dashboard. For an app with one user, every one of those is dead weight. Same for Postgres. Goals was using it as a key-value store: <code>select data from goals where token = X</code> returns a JSONB blob, <code>upsert</code> on every mutation. That is Redis with a slower API and a query language I did not need.</p>
+
+    <p>The Cloudflare proxy in front of Fly.io was the trigger. Once the app was sitting at <code>goals.kryklia.com</code> behind orange-cloud, the auth flow had to learn about a new redirect domain, cookies had to thread through CF correctly, and I started writing a TODO that ended in "or just do Basic Auth." So I just did Basic Auth.</p>
+
+    <h2>Storage migration was nine lines</h2>
+
+<pre><code>def load_goals() -&gt; dict:
+    raw = _request("get", "goals")
+    return json.loads(raw) if raw else get_empty_data()
+
+def save_goals(data: dict) -&gt; None:
+    _request("set", "goals", body=json.dumps(data))
+</code></pre>
+
+    <p>Same shape going in, same shape coming out. Upstash REST + httpx. Free tier, 10k commands/day, I will use 200.</p>
+
+    <h2>What this isn't</h2>
+
+    <p>This works because there is exactly one user. The moment a second person needs an account, Basic Auth becomes a single shared password (bad), a per-user password file (worse), or a real auth system (back to OAuth). I have no plan for a second user, so this is fine. If you do, the math changes immediately.</p>
+
+    <p>Basic Auth UX is also rough. The browser prompt looks like 2003. There is no log-out button &mdash; you log out by closing the browser or going incognito. I do not log out of my own goal tracker.</p>
+
+    <h2>The lesson I keep relearning</h2>
+
+    <p>Reach for the platform later. Not first. Most side projects never earn the platforms we put under them.</p>
+
+    <hr>
+
+    <p>Code: <a href="https://github.com/auraz/goals">github.com/auraz/goals</a></p>
+
+    <p class="sig">&mdash; Oleksandr</p>
+</body>
+</html>

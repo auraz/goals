@@ -34,6 +34,12 @@ def check_day(day: str) -> None:
         raise HTTPException(status_code=400, detail="Invalid day")
 
 
+@app.get("/pr", response_class=HTMLResponse)
+async def pr(request: Request) -> HTMLResponse:
+    """Public launch post (no auth)."""
+    return templates.TemplateResponse(request, "pr.html", {})
+
+
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request, _: None = Depends(auth), context: str = Query(default="work"), week: int = Query(default=0)) -> HTMLResponse:
     """Render goals board."""

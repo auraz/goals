@@ -5,8 +5,8 @@ import json
 import os
 from unittest.mock import MagicMock, patch
 
-os.environ.setdefault("BASIC_USER", "test")
-os.environ.setdefault("BASIC_PASS", "secret")
+os.environ["BASIC_USER"] = "test"
+os.environ["BASIC_PASS"] = "secret"
 os.environ.setdefault("UPSTASH_REDIS_REST_URL", "https://example.upstash.io")
 os.environ.setdefault("UPSTASH_REDIS_REST_TOKEN", "test-token")
 
