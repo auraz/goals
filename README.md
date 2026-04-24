@@ -1,6 +1,6 @@
 # Goals
 
-Weekly goal tracking web app.
+Weekly goal tracking web app. Single user.
 
 ## Features
 
@@ -10,29 +10,28 @@ Weekly goal tracking web app.
 - Click to edit goals inline
 - Completed goals greyed out
 - Auto-archives completed weeks, resets each Monday
-- Simple token auth
+- Week navigation with `<` / `>` arrows
+- HTTP Basic Auth, single shared credential
 
 ## Setup
 
 ```bash
 uv sync
-cp .env.example .env  # add your Supabase credentials
+cp .env.example .env  # add your Upstash + auth credentials
 just run
 ```
 
-Create Supabase table:
-```sql
-create table goals (
-  token text primary key,
-  data jsonb not null
-);
-```
+Set up an Upstash Redis database at https://console.upstash.com — copy the REST URL and REST token into `.env`.
 
-Access: `http://localhost:8000/?token=yourtoken`
+Open http://localhost:8001 — browser will prompt for the Basic Auth user/password.
 
 ## Commands
 
-- `just run` - Start dev server
-- `just lint` - Run ruff linter
-- `just format` - Format code
-- `just test` - Run tests
+- `just run` — start dev server (port 8001)
+- `just lint` — run ruff linter
+- `just format` — format code
+- `just test` — run pytest
+
+## Deployment
+
+Deployed to Fly.io (`goals-tracker-dry-fog-7801`) and fronted by Cloudflare at https://goals.kryklia.com.

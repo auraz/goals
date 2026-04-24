@@ -1,23 +1,29 @@
-"""Goals data management with Supabase storage."""
+"""Goals data management with Upstash Redis storage."""
 
+import json
 import os
 from datetime import date, timedelta
 from typing import Any
 
+import httpx
 from dotenv import load_dotenv
-from supabase import Client, create_client
 
 load_dotenv()
 
-_supabase: Client | None = None
+DAYS = ["mon", "tue", "wed", "thu", "fri"]
+KEY = "goals"
 
 
-def get_supabase() -> Client:
-    """Get or create Supabase client."""
-    global _supabase
-    if _supabase is None:
-        _supabase = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
-    return _supabase
+def _request(*path: str, body: str | None = None) -> Any:
+    """Call Upstash REST API and return the result field."""
+    url = f"{os.environ['UPSTASH_REDIS_REST_URL'].rstrip('/')}/{'/'.join(path)}"
+    headers = {"Authorization": f"Bearer {os.environ['UPSTASH_REDIS_REST_TOKEN']}"}
+    if body is None:
+        r = httpx.get(url, headers=headers, timeout=10)
+    else:
+        r = httpx.post(url, headers=headers, content=body, timeout=10)
+    r.raise_for_status()
+    return r.json().get("result")
 
 
 def get_current_monday() -> str:
@@ -31,7 +37,7 @@ def get_empty_week() -> dict[str, Any]:
     return {
         "week_start": get_current_monday(),
         "week_goal": None,
-        "days": {day: {"goal": None, "done": []} for day in ["mon", "tue", "wed", "thu", "fri"]},
+        "days": {day: {"goal": None, "done": []} for day in DAYS},
         "week_done": None,
     }
 
@@ -41,20 +47,20 @@ def get_empty_data() -> dict[str, Any]:
     return {"work": get_empty_week(), "personal": get_empty_week(), "history": {"work": [], "personal": []}}
 
 
-def load_goals(token: str) -> dict[str, Any]:
-    """Load goals from Supabase for given token."""
-    result = get_supabase().table("goals").select("data").eq("token", token).execute()
-    if not result.data:
+def load_goals() -> dict[str, Any]:
+    """Load goals blob from Upstash."""
+    raw = _request("get", KEY)
+    if not raw:
         return get_empty_data()
-    data = result.data[0]["data"]
+    data = json.loads(raw) if isinstance(raw, str) else raw
     if "history" not in data:
         data["history"] = {"work": [], "personal": []}
     return data
 
 
-def save_goals(token: str, data: dict[str, Any]) -> None:
-    """Save goals to Supabase for given token."""
-    get_supabase().table("goals").upsert({"token": token, "data": data}).execute()
+def save_goals(data: dict[str, Any]) -> None:
+    """Save goals blob to Upstash."""
+    _request("set", KEY, body=json.dumps(data))
 
 
 def has_content(week: dict[str, Any]) -> bool:
