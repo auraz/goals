@@ -1,189 +1,145 @@
-document.addEventListener('DOMContentLoaded', () => {
-    initDragDrop();
-    initInlineEdit();
-});
+// Edit interaction for prose bulletin. Clicking an editable region swaps it
+// for a textarea; blur or Cmd+Enter saves via PUT; Esc cancels. Toolbar
+// buttons (and Cmd+I / Cmd+D) toggle italic / strike tokens around the
+// current selection.
 
-function initDragDrop() {
-    document.addEventListener('dragstart', (e) => {
-        const goal = e.target.closest?.('.goal');
-        if (goal && !goal.classList.contains('goal--done') && goal.getAttribute('draggable') === 'true') {
-            goal.classList.add('is-dragging');
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', JSON.stringify({
-                type: goal.dataset.type,
-                day: goal.dataset.day,
-                context: goal.dataset.context
-            }));
-        }
-    });
+(function () {
+  function openEditor(region) {
+    if (region.classList.contains("editing")) return;
+    region.classList.add("editing");
 
-    document.addEventListener('dragend', (e) => {
-        const goal = e.target.closest?.('.goal');
-        if (goal) goal.classList.remove('is-dragging');
-    });
+    const raw = region.dataset.raw || "";
+    const hxUrl = region.getAttribute("hx-put");
+    const outerTag = region.tagName.toLowerCase();
+    const outerClass = region.className.replace(" editing", "");
+    const isWeekline = region.classList.contains("weekline");
 
-    document.addEventListener('dragover', (e) => {
-        const zone = e.target.closest?.('.drop-zone');
-        if (zone) {
-            e.preventDefault();
-            zone.classList.add('is-target');
-        }
-    });
+    const form = document.createElement("form");
+    form.className = "editor-form";
 
-    document.addEventListener('dragleave', (e) => {
-        const zone = e.target.closest?.('.drop-zone');
-        if (zone && !zone.contains(e.relatedTarget)) {
-            zone.classList.remove('is-target');
-        }
-    });
+    const toolbar = document.createElement("div");
+    toolbar.className = "editor-toolbar";
+    const btnItalic = makeToolbarButton("italic", () => wrapSelection(textarea, "*", "*"));
+    const btnDone = makeToolbarButton("done", () => wrapSelection(textarea, "~~", "~~"));
+    toolbar.appendChild(btnItalic);
+    toolbar.appendChild(btnDone);
 
-    document.addEventListener('drop', (e) => {
-        const zone = e.target.closest?.('.drop-zone');
-        if (zone) {
-            e.preventDefault();
-            zone.classList.remove('is-target');
-            const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-            completeGoal(data.type, data.day, data.context);
-        }
-    });
-}
+    const textarea = document.createElement("textarea");
+    textarea.className = "editor" + (isWeekline ? " editor--weekline" : "");
+    textarea.value = raw;
+    textarea.setAttribute("autocorrect", "off");
+    textarea.setAttribute("spellcheck", "true");
+    autosizeTextarea(textarea);
+    textarea.addEventListener("input", () => autosizeTextarea(textarea));
 
-function completeGoal(type, day, ctx) {
-    const url = type === 'week' ? `/week/complete?context=${ctx}` : `/day/${day}/complete?context=${ctx}`;
-    const target = type === 'week' ? '#week-section' : `#day-${day}`;
-
-    fetch(url, { method: 'POST' })
-        .then(r => r.text())
-        .then(html => {
-            document.querySelector(target).innerHTML = html;
-            if (type === 'week') {
-                return fetch(`/?context=${ctx}`);
-            }
-        })
-        .then(r => r && r.text())
-        .then(html => {
-            if (html) {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(html, 'text/html');
-                const newWeekDone = doc.querySelector('#week-done-zone');
-                if (newWeekDone) {
-                    document.querySelector('#week-done-zone').innerHTML = newWeekDone.innerHTML;
-                }
-            }
-            initInlineEdit();
-        });
-}
-
-function initInlineEdit() {
-    document.querySelectorAll('.goal__text[contenteditable="true"]').forEach(el => {
-        el.removeEventListener('blur', handleBlur);
-        el.removeEventListener('keydown', handleKeydown);
-        el.addEventListener('blur', handleBlur);
-        el.addEventListener('keydown', handleKeydown);
-    });
-}
-
-function handleBlur(e) {
-    const el = e.target;
-    const newText = el.textContent.trim();
-    const originalText = el.dataset.original;
-    if (newText && newText !== originalText) {
-        saveGoalEdit(el, newText);
-    } else if (!newText) {
-        el.textContent = originalText;
-    }
-}
-
-function handleKeydown(e) {
-    if (e.key === 'Enter') {
+    textarea.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         e.preventDefault();
-        e.target.blur();
-    } else if (e.key === 'Escape') {
-        e.target.textContent = e.target.dataset.original;
-        e.target.blur();
-    }
-}
-
-function saveGoalEdit(el, newText) {
-    const goal = el.closest('.goal');
-    const type = goal.dataset.type;
-    const day = goal.dataset.day;
-    const ctx = goal.dataset.context;
-
-    const url = type === 'week' ? `/week/goal?context=${ctx}` : `/day/${day}/goal?context=${ctx}`;
-    const target = type === 'week' ? '#week-section' : `#day-${day}`;
-
-    const formData = new FormData();
-    formData.append('text', newText);
-
-    fetch(url, { method: 'PUT', body: formData })
-        .then(r => r.text())
-        .then(html => {
-            document.querySelector(target).innerHTML = html;
-            initInlineEdit();
-        });
-}
-
-function makeAddButton(type, day, ctx) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    if (type === 'week') {
-        btn.className = 'week__add';
-        btn.setAttribute('onclick', `addWeekGoal(this, '${ctx}')`);
-        btn.textContent = "add the week's goal";
-    } else {
-        btn.className = 'add-goal';
-        btn.setAttribute('onclick', `addDayGoal(this, '${day}', '${ctx}')`);
-        btn.textContent = 'add';
-    }
-    return btn;
-}
-
-function spawnEditable(type, day, ctx) {
-    const goal = document.createElement('div');
-    goal.className = type === 'week' ? 'goal goal--week' : 'goal';
-    goal.innerHTML = '<span class="goal__text" contenteditable="true"></span>';
-    return goal;
-}
-
-function wireNewGoal(goal, type, day, ctx) {
-    const textEl = goal.querySelector('.goal__text');
-    textEl.focus();
-
-    const saveUrl = type === 'week' ? `/week/goal?context=${ctx}` : `/day/${day}/goal?context=${ctx}`;
-    const target = type === 'week' ? '#week-section' : `#day-${day}`;
-
-    const cancel = () => goal.replaceWith(makeAddButton(type, day, ctx));
-
-    const onBlur = () => {
-        textEl.removeEventListener('blur', onBlur);
-        const text = textEl.textContent.trim();
-        if (!text) return cancel();
-        const formData = new FormData();
-        formData.append('text', text);
-        fetch(saveUrl, { method: 'POST', body: formData })
-            .then(r => r.text())
-            .then(html => {
-                document.querySelector(target).innerHTML = html;
-                initInlineEdit();
-            });
-    };
-
-    textEl.addEventListener('blur', onBlur);
-    textEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); textEl.blur(); }
-        else if (e.key === 'Escape') { textEl.removeEventListener('blur', onBlur); cancel(); }
+        save();
+      } else if ((e.metaKey || e.ctrlKey) && (e.key === "i" || e.key === "I")) {
+        e.preventDefault();
+        wrapSelection(textarea, "*", "*");
+      } else if ((e.metaKey || e.ctrlKey) && (e.key === "d" || e.key === "D")) {
+        e.preventDefault();
+        wrapSelection(textarea, "~~", "~~");
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        cancel();
+      }
     });
-}
 
-function addWeekGoal(el, ctx) {
-    const goal = spawnEditable('week', null, ctx);
-    el.replaceWith(goal);
-    wireNewGoal(goal, 'week', null, ctx);
-}
+    textarea.addEventListener("blur", (e) => {
+      // Delay save so clicks on toolbar buttons don't trigger blur-save mid-click.
+      setTimeout(() => {
+        if (!form.contains(document.activeElement)) save();
+      }, 100);
+    });
 
-function addDayGoal(el, day, ctx) {
-    const goal = spawnEditable('day', day, ctx);
-    el.replaceWith(goal);
-    wireNewGoal(goal, 'day', day, ctx);
-}
+    form.appendChild(toolbar);
+    form.appendChild(textarea);
+
+    region.replaceWith(form);
+    textarea.focus();
+    textarea.setSelectionRange(raw.length, raw.length);
+
+    function save() {
+      const formData = new URLSearchParams();
+      formData.append("text", textarea.value);
+      fetch(hxUrl, {
+        method: "PUT",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData.toString(),
+        credentials: "same-origin",
+      })
+        .then((r) => r.text())
+        .then((html) => {
+          const tpl = document.createElement("template");
+          tpl.innerHTML = html.trim();
+          const fresh = tpl.content.firstElementChild;
+          form.replaceWith(fresh);
+          attachHandlers(fresh);
+        })
+        .catch(() => {
+          // Network error — leave textarea in place for retry.
+        });
+    }
+
+    function cancel() {
+      const fresh = document.createElement(outerTag);
+      fresh.className = outerClass.replace(" editing", "");
+      for (const [k, v] of Object.entries(region.dataset)) fresh.dataset[k] = v;
+      fresh.innerHTML = region.innerHTML;
+      form.replaceWith(fresh);
+      attachHandlers(fresh);
+    }
+  }
+
+  function makeToolbarButton(label, handler) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = label;
+    btn.addEventListener("mousedown", (e) => e.preventDefault()); // keep textarea focused
+    btn.addEventListener("click", handler);
+    return btn;
+  }
+
+  function wrapSelection(textarea, left, right) {
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const before = textarea.value.slice(0, start);
+    const selected = textarea.value.slice(start, end);
+    const after = textarea.value.slice(end);
+    const isWrapped = selected.startsWith(left) && selected.endsWith(right);
+    let replacement;
+    if (isWrapped) {
+      replacement = selected.slice(left.length, selected.length - right.length);
+    } else {
+      replacement = left + selected + right;
+    }
+    textarea.value = before + replacement + after;
+    const newStart = start;
+    const newEnd = start + replacement.length;
+    textarea.focus();
+    textarea.setSelectionRange(newStart, newEnd);
+    autosizeTextarea(textarea);
+  }
+
+  function autosizeTextarea(textarea) {
+    textarea.style.height = "auto";
+    textarea.style.height = textarea.scrollHeight + "px";
+  }
+
+  function attachHandlers(root) {
+    const regions = root.matches
+      ? (root.matches("[data-region]") ? [root] : root.querySelectorAll("[data-region]"))
+      : root.querySelectorAll("[data-region]");
+    regions.forEach((region) => {
+      if (region.classList.contains("day--archived") || region.classList.contains("weekline--archived")) return;
+      if (region.dataset.wired === "1") return;
+      region.dataset.wired = "1";
+      region.addEventListener("click", () => openEditor(region));
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => attachHandlers(document));
+})();
