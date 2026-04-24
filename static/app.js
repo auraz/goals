@@ -5,40 +5,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function initDragDrop() {
     document.addEventListener('dragstart', (e) => {
-        if (e.target.classList.contains('goal-card') && !e.target.classList.contains('done')) {
-            e.target.classList.add('dragging');
+        const goal = e.target.closest?.('.goal');
+        if (goal && !goal.classList.contains('goal--done') && goal.getAttribute('draggable') === 'true') {
+            goal.classList.add('is-dragging');
             e.dataTransfer.effectAllowed = 'move';
             e.dataTransfer.setData('text/plain', JSON.stringify({
-                type: e.target.dataset.type,
-                day: e.target.dataset.day,
-                context: e.target.dataset.context
+                type: goal.dataset.type,
+                day: goal.dataset.day,
+                context: goal.dataset.context
             }));
         }
     });
 
     document.addEventListener('dragend', (e) => {
-        if (e.target.classList.contains('goal-card')) {
-            e.target.classList.remove('dragging');
-        }
+        const goal = e.target.closest?.('.goal');
+        if (goal) goal.classList.remove('is-dragging');
     });
 
     document.addEventListener('dragover', (e) => {
-        if (e.target.classList.contains('drop-zone')) {
+        const zone = e.target.closest?.('.drop-zone');
+        if (zone) {
             e.preventDefault();
-            e.target.classList.add('drag-over');
+            zone.classList.add('is-target');
         }
     });
 
     document.addEventListener('dragleave', (e) => {
-        if (e.target.classList.contains('drop-zone')) {
-            e.target.classList.remove('drag-over');
+        const zone = e.target.closest?.('.drop-zone');
+        if (zone && !zone.contains(e.relatedTarget)) {
+            zone.classList.remove('is-target');
         }
     });
 
     document.addEventListener('drop', (e) => {
-        if (e.target.classList.contains('drop-zone')) {
+        const zone = e.target.closest?.('.drop-zone');
+        if (zone) {
             e.preventDefault();
-            e.target.classList.remove('drag-over');
+            zone.classList.remove('is-target');
             const data = JSON.parse(e.dataTransfer.getData('text/plain'));
             completeGoal(data.type, data.day, data.context);
         }
@@ -72,7 +75,7 @@ function completeGoal(type, day, ctx) {
 }
 
 function initInlineEdit() {
-    document.querySelectorAll('.goal-card-text[contenteditable="true"]').forEach(el => {
+    document.querySelectorAll('.goal__text[contenteditable="true"]').forEach(el => {
         el.removeEventListener('blur', handleBlur);
         el.removeEventListener('keydown', handleKeydown);
         el.addEventListener('blur', handleBlur);
@@ -102,10 +105,10 @@ function handleKeydown(e) {
 }
 
 function saveGoalEdit(el, newText) {
-    const card = el.closest('.goal-card');
-    const type = card.dataset.type;
-    const day = card.dataset.day;
-    const ctx = card.dataset.context;
+    const goal = el.closest('.goal');
+    const type = goal.dataset.type;
+    const day = goal.dataset.day;
+    const ctx = goal.dataset.context;
 
     const url = type === 'week' ? `/week/goal?context=${ctx}` : `/day/${day}/goal?context=${ctx}`;
     const target = type === 'week' ? '#week-section' : `#day-${day}`;
@@ -121,74 +124,66 @@ function saveGoalEdit(el, newText) {
         });
 }
 
-function addWeekGoal(el, ctx) {
-    const card = document.createElement('div');
-    card.className = 'goal-card';
-    card.innerHTML = '<span class="goal-card-text" contenteditable="true"></span>';
-    el.replaceWith(card);
+function makeAddButton(type, day, ctx) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    if (type === 'week') {
+        btn.className = 'week__add';
+        btn.setAttribute('onclick', `addWeekGoal(this, '${ctx}')`);
+        btn.textContent = "add the week's goal";
+    } else {
+        btn.className = 'add-goal';
+        btn.setAttribute('onclick', `addDayGoal(this, '${day}', '${ctx}')`);
+        btn.textContent = 'add';
+    }
+    return btn;
+}
 
-    const textEl = card.querySelector('.goal-card-text');
+function spawnEditable(type, day, ctx) {
+    const goal = document.createElement('div');
+    goal.className = type === 'week' ? 'goal goal--week' : 'goal';
+    goal.innerHTML = '<span class="goal__text" contenteditable="true"></span>';
+    return goal;
+}
+
+function wireNewGoal(goal, type, day, ctx) {
+    const textEl = goal.querySelector('.goal__text');
     textEl.focus();
 
-    textEl.addEventListener('blur', function onBlur() {
-        const text = textEl.textContent.trim();
-        if (text) {
-            const formData = new FormData();
-            formData.append('text', text);
-            fetch(`/week/goal?context=${ctx}`, { method: 'POST', body: formData })
-                .then(r => r.text())
-                .then(html => {
-                    document.querySelector('#week-section').innerHTML = html;
-                    initInlineEdit();
-                });
-        } else {
-            card.outerHTML = `<div class="add-goal" onclick="addWeekGoal(this, '${ctx}')"></div>`;
-        }
-        textEl.removeEventListener('blur', onBlur);
-    });
+    const saveUrl = type === 'week' ? `/week/goal?context=${ctx}` : `/day/${day}/goal?context=${ctx}`;
+    const target = type === 'week' ? '#week-section' : `#day-${day}`;
 
+    const cancel = () => goal.replaceWith(makeAddButton(type, day, ctx));
+
+    const onBlur = () => {
+        textEl.removeEventListener('blur', onBlur);
+        const text = textEl.textContent.trim();
+        if (!text) return cancel();
+        const formData = new FormData();
+        formData.append('text', text);
+        fetch(saveUrl, { method: 'POST', body: formData })
+            .then(r => r.text())
+            .then(html => {
+                document.querySelector(target).innerHTML = html;
+                initInlineEdit();
+            });
+    };
+
+    textEl.addEventListener('blur', onBlur);
     textEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            textEl.blur();
-        } else if (e.key === 'Escape') {
-            card.outerHTML = `<div class="add-goal" onclick="addWeekGoal(this, '${ctx}')"></div>`;
-        }
+        if (e.key === 'Enter') { e.preventDefault(); textEl.blur(); }
+        else if (e.key === 'Escape') { textEl.removeEventListener('blur', onBlur); cancel(); }
     });
 }
 
+function addWeekGoal(el, ctx) {
+    const goal = spawnEditable('week', null, ctx);
+    el.replaceWith(goal);
+    wireNewGoal(goal, 'week', null, ctx);
+}
+
 function addDayGoal(el, day, ctx) {
-    const card = document.createElement('div');
-    card.className = 'goal-card';
-    card.innerHTML = '<span class="goal-card-text" contenteditable="true"></span>';
-    el.replaceWith(card);
-
-    const textEl = card.querySelector('.goal-card-text');
-    textEl.focus();
-
-    textEl.addEventListener('blur', function onBlur() {
-        const text = textEl.textContent.trim();
-        if (text) {
-            const formData = new FormData();
-            formData.append('text', text);
-            fetch(`/day/${day}/goal?context=${ctx}`, { method: 'POST', body: formData })
-                .then(r => r.text())
-                .then(html => {
-                    document.querySelector(`#day-${day}`).innerHTML = html;
-                    initInlineEdit();
-                });
-        } else {
-            card.outerHTML = `<div class="add-goal" onclick="addDayGoal(this, '${day}', '${ctx}')"></div>`;
-        }
-        textEl.removeEventListener('blur', onBlur);
-    });
-
-    textEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            textEl.blur();
-        } else if (e.key === 'Escape') {
-            card.outerHTML = `<div class="add-goal" onclick="addDayGoal(this, '${day}', '${ctx}')"></div>`;
-        }
-    });
+    const goal = spawnEditable('day', day, ctx);
+    el.replaceWith(goal);
+    wireNewGoal(goal, 'day', day, ctx);
 }

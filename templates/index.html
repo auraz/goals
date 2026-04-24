@@ -3,36 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Goals</title>
-    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <title>Goals · Week {{ dateline.week_number }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <div class="board">
-        <div id="week-section" class="week-section">
+    <main class="page">
+        <header class="dateline">
+            <div>
+                <span class="dateline__label{% if not is_current %} dateline__label--archive{% endif %}">{% if not is_current %}archive · {% endif %}Week {{ dateline.week_number }}</span>
+                <span class="dateline__sep">·</span>
+                <time class="dateline__date" datetime="{{ data.week_start }}">{{ dateline.date_long }}</time>
+            </div>
+            <nav class="contexts" aria-label="Context">
+                <a class="contexts__link{% if context == 'work' %} is-active{% endif %}" href="/?context=work&week={{week}}">Work</a>
+                <a class="contexts__link{% if context == 'personal' %} is-active{% endif %}" href="/?context=personal&week={{week}}">Personal</a>
+            </nav>
+        </header>
+
+        <section id="week-section" class="week">
             {% include "partials/week_section.html" %}
-        </div>
-        <div class="days">
+        </section>
+
+        <hr class="rule">
+
+        <section class="days" aria-label="Days of the week">
             {% for day in ["mon", "tue", "wed", "thu", "fri"] %}
-            <div id="day-{{ day }}" class="day-column">
+            <article id="day-{{ day }}" class="day">
                 {% with day_data=data.days[day] %}
                 {% include "partials/day_column.html" %}
                 {% endwith %}
-            </div>
+            </article>
             {% endfor %}
-        </div>
-        <div id="week-done-zone" class="week-drop-zone">
+        </section>
+
+        <section id="week-done-zone" class="ledger" aria-label="Completed this week">
             {% include "partials/week_done.html" %}
-        </div>
-        <div class="nav">
-            <a href="/?context={{context}}&week={{week + 1}}" class="nav-arrow {% if week >= max_week %}disabled{% endif %}">&lt;</a>
-            <div class="tabs">
-                <a href="/?context=work&week={{week}}" class="tab {% if context == 'work' %}active{% endif %}"></a>
-                <a href="/?context=personal&week={{week}}" class="tab {% if context == 'personal' %}active{% endif %}"></a>
-            </div>
-            <a href="/?context={{context}}&week={{week - 1}}" class="nav-arrow {% if week <= 0 %}disabled{% endif %}">&gt;</a>
-        </div>
-    </div>
+        </section>
+
+        <nav class="week-nav" aria-label="Weeks">
+            <a href="/?context={{context}}&week={{week + 1}}" class="week-nav__link{% if week >= max_week %} week-nav__link--disabled{% endif %}">← previous</a>
+            <a href="/?context={{context}}&week={{week - 1}}" class="week-nav__link{% if week <= 0 %} week-nav__link--disabled{% endif %}">next →</a>
+        </nav>
+    </main>
+
     <script src="/static/app.js"></script>
 </body>
 </html>

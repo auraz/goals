@@ -6,3 +6,5 @@ __pycache__/
 data.json
 .claude/
 .env
+.playwright-mcp/
+.orchestra/

@@ -7,15 +7,22 @@
     <meta name="description" content="A weekly goal tracker with one rule: one week-goal, five daily goals (Mon-Fri), two contexts (Work and Personal). The form is the rule.">
     <style>
         :root {
-            --fg: #1a1a1a;
-            --muted: #666;
-            --accent: #0a4f8a;
-            --bg: #fdfdfc;
-            --code-bg: #f4f4f0;
-            --border: #e5e5e0;
+            --fg: oklch(22% 0.015 80);
+            --muted: oklch(48% 0.012 80);
+            --accent: oklch(42% 0.12 25);
+            --bg: oklch(98% 0.006 80);
+            --code-bg: oklch(96% 0.008 80);
+            --border: oklch(88% 0.008 80);
         }
         @media (prefers-color-scheme: dark) {
-            :root { --fg: #e8e6e0; --muted: #999; --accent: #6cb6ff; --bg: #161613; --code-bg: #22221e; --border: #2c2c28; }
+            :root {
+                --fg: oklch(92% 0.01 80);
+                --muted: oklch(65% 0.012 80);
+                --accent: oklch(70% 0.12 25);
+                --bg: oklch(18% 0.01 80);
+                --code-bg: oklch(22% 0.012 80);
+                --border: oklch(30% 0.012 80);
+            }
         }
         * { box-sizing: border-box; }
         body {

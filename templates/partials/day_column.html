@@ -1,15 +1,16 @@
-<div class="day-header">{{ day.title() }}</div>
-<div class="day-active">
+<div class="day__header">{{ day }}</div>
+<div class="day__active">
     {% if day_data.goal %}
-    <div class="goal-card{% if not is_current %} readonly{% endif %}" {% if is_current %}draggable="true" data-type="day" data-day="{{ day }}" data-context="{{ context }}"{% endif %}>
-        <span class="goal-card-text" {% if is_current %}contenteditable="true" data-original="{{ day_data.goal.text }}"{% endif %}>{{ day_data.goal.text }}</span>
+    <div class="goal{% if not is_current %} goal--readonly{% endif %}"{% if is_current %} draggable="true" data-type="day" data-day="{{ day }}" data-context="{{ context }}"{% endif %}>
+        <span class="goal__text"{% if is_current %} contenteditable="true" data-original="{{ day_data.goal.text }}"{% endif %}>{{ day_data.goal.text }}</span>
+        {% if is_current %}<button type="button" class="goal__done" onclick="completeGoal('day', '{{ day }}', '{{ context }}')">mark done</button>{% endif %}
     </div>
     {% elif is_current %}
-    <div class="add-goal" onclick="addDayGoal(this, '{{ day }}', '{{ context }}')"></div>
+    <button type="button" class="add-goal" onclick="addDayGoal(this, '{{ day }}', '{{ context }}')">add</button>
     {% endif %}
 </div>
-<div class="drop-zone" data-type="day-done" data-day="{{ day }}">
+<div class="day__ledger drop-zone" data-type="day-done" data-day="{{ day }}">
     {% for goal in day_data.done %}
-    <div class="goal-card done">{{ goal.text }}</div>
+    <span class="goal goal--done">{{ goal.text }}</span>
     {% endfor %}
 </div>

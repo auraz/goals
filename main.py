@@ -2,6 +2,7 @@
 
 import os
 import secrets
+from datetime import date
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Form, HTTPException, Query, Request
@@ -11,6 +12,12 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from goals import DAYS, check_week_reset, load_goals, save_goals
+
+
+def dateline(week_start_iso: str) -> dict[str, str]:
+    """Return editorial dateline parts for a week-start ISO date."""
+    d = date.fromisoformat(week_start_iso)
+    return {"week_number": f"{d.isocalendar().week:02d}", "date_long": d.strftime("%d %b %Y").upper()}
 
 load_dotenv()
 
@@ -50,7 +57,8 @@ async def index(request: Request, _: None = Depends(auth), context: str = Query(
     week = max(0, min(week, max_week))
     week_data = data[context] if week == 0 else history[week - 1]
     is_current = week == 0
-    return templates.TemplateResponse(request, "index.html", {"data": week_data, "context": context, "week": week, "max_week": max_week, "is_current": is_current})
+    ctx = {"data": week_data, "context": context, "week": week, "max_week": max_week, "is_current": is_current, "dateline": dateline(week_data["week_start"])}
+    return templates.TemplateResponse(request, "index.html", ctx)
 
 
 @app.post("/week/goal", response_class=HTMLResponse)

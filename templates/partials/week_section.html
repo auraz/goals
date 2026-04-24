@@ -1,8 +1,10 @@
-<div class="section-label">Week{% if not is_current %} · {{ data.week_start }}{% endif %}</div>
 {% if data.week_goal %}
-<div class="goal-card{% if not is_current %} readonly{% endif %}" {% if is_current %}draggable="true" data-type="week" data-context="{{ context }}"{% endif %}>
-    <span class="goal-card-text" {% if is_current %}contenteditable="true" data-original="{{ data.week_goal.text }}"{% endif %}>{{ data.week_goal.text }}</span>
+<span class="week__label">Week goal</span>
+<div class="goal goal--week"{% if is_current %} draggable="true" data-type="week" data-context="{{ context }}"{% endif %}>
+    <span class="goal__text"{% if is_current %} contenteditable="true" data-original="{{ data.week_goal.text }}"{% endif %}>{{ data.week_goal.text }}</span>
+    {% if is_current %}<button type="button" class="goal__done" onclick="completeGoal('week', null, '{{ context }}')">mark done</button>{% endif %}
 </div>
 {% elif is_current %}
-<div class="add-goal" onclick="addWeekGoal(this, '{{ context }}')"></div>
+<span class="week__label">Week goal</span>
+<button type="button" class="week__add" onclick="addWeekGoal(this, '{{ context }}')">add the week's goal</button>
 {% endif %}
