@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-04-24T08:30:00Z",
+  "title": "Design System: Goals",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "oklch(98% 0.006 80)",
+        "tonalRamp": [
+          "oklch(15% 0.01 80)",
+          "oklch(22% 0.015 80)",
+          "oklch(32% 0.012 80)",
+          "oklch(48% 0.012 80)",
+          "oklch(62% 0.01 80)",
+          "oklch(78% 0.01 80)",
+          "oklch(88% 0.008 80)",
+          "oklch(98% 0.006 80)"
+        ]
+      },
+      "paper-sunk": {
+        "role": "neutral",
+        "displayName": "Sunk Paper",
+        "canonical": "oklch(96% 0.008 80)",
+        "tonalRamp": [
+          "oklch(16% 0.012 80)",
+          "oklch(24% 0.015 80)",
+          "oklch(34% 0.013 80)",
+          "oklch(50% 0.013 80)",
+          "oklch(64% 0.011 80)",
+          "oklch(80% 0.01 80)",
+          "oklch(90% 0.009 80)",
+          "oklch(96% 0.008 80)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Deep Warm Ink",
+        "canonical": "oklch(22% 0.015 80)",
+        "tonalRamp": [
+          "oklch(15% 0.015 80)",
+          "oklch(22% 0.015 80)",
+          "oklch(32% 0.014 80)",
+          "oklch(48% 0.012 80)",
+          "oklch(62% 0.01 80)",
+          "oklch(78% 0.01 80)",
+          "oklch(88% 0.008 80)",
+          "oklch(96% 0.008 80)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "oklch(48% 0.012 80)",
+        "tonalRamp": [
+          "oklch(15% 0.015 80)",
+          "oklch(22% 0.015 80)",
+          "oklch(32% 0.014 80)",
+          "oklch(48% 0.012 80)",
+          "oklch(62% 0.01 80)",
+          "oklch(78% 0.01 80)",
+          "oklch(88% 0.008 80)",
+          "oklch(96% 0.008 80)"
+        ]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Faint Ink",
+        "canonical": "oklch(72% 0.008 80)",
+        "tonalRamp": [
+          "oklch(18% 0.012 80)",
+          "oklch(28% 0.012 80)",
+          "oklch(40% 0.011 80)",
+          "oklch(54% 0.01 80)",
+          "oklch(66% 0.009 80)",
+          "oklch(72% 0.008 80)",
+          "oklch(84% 0.008 80)",
+          "oklch(95% 0.007 80)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(88% 0.008 80)",
+        "tonalRamp": [
+          "oklch(20% 0.012 80)",
+          "oklch(30% 0.011 80)",
+          "oklch(42% 0.011 80)",
+          "oklch(58% 0.01 80)",
+          "oklch(72% 0.009 80)",
+          "oklch(78% 0.01 80)",
+          "oklch(88% 0.008 80)",
+          "oklch(95% 0.007 80)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Stronger Hairline",
+        "canonical": "oklch(78% 0.01 80)",
+        "tonalRamp": [
+          "oklch(20% 0.012 80)",
+          "oklch(32% 0.011 80)",
+          "oklch(46% 0.011 80)",
+          "oklch(60% 0.01 80)",
+          "oklch(70% 0.01 80)",
+          "oklch(78% 0.01 80)",
+          "oklch(88% 0.008 80)",
+          "oklch(95% 0.007 80)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Oxblood Ink",
+        "canonical": "oklch(42% 0.12 25)",
+        "tonalRamp": [
+          "oklch(20% 0.08 25)",
+          "oklch(28% 0.1 25)",
+          "oklch(36% 0.11 25)",
+          "oklch(42% 0.12 25)",
+          "oklch(52% 0.13 25)",
+          "oklch(64% 0.12 25)",
+          "oklch(78% 0.08 25)",
+          "oklch(92% 0.04 25)"
+        ]
+      },
+      "accent-faint": {
+        "role": "primary",
+        "displayName": "Oxblood, Translucent",
+        "canonical": "oklch(42% 0.12 25 / 0.12)",
+        "tonalRamp": [
+          "oklch(42% 0.12 25 / 0.04)",
+          "oklch(42% 0.12 25 / 0.08)",
+          "oklch(42% 0.12 25 / 0.12)",
+          "oklch(42% 0.12 25 / 0.18)",
+          "oklch(42% 0.12 25 / 0.26)",
+          "oklch(42% 0.12 25 / 0.38)",
+          "oklch(42% 0.12 25 / 0.55)",
+          "oklch(42% 0.12 25 / 0.75)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The week goal. A single confident serif line at the top of the page."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Every day goal. Fraunces at opsz 24 — open, patient forms for small-size reading."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Ledger items and default body copy."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Small-caps labels via OpenType smcp+c2sc. Day headers, section labels, dateline, context toggle."
+      },
+      "meta": {
+        "displayName": "Meta (Mono)",
+        "purpose": "Reserved for the /pr essay page only. The main app does not mix mono."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Default easing for state transitions. An ease-out-quart curve — decisive, never bouncy."
+      },
+      {
+        "name": "duration-standard",
+        "value": "180ms",
+        "purpose": "Default transition duration. Color, border-color, and opacity only — never layout properties."
+      }
+    ],
+    "breakpoints": [
+      { "name": "narrow", "value": "560px", "purpose": "Single-column mobile layout; days stack." },
+      { "name": "medium", "value": "900px", "purpose": "Two-column day grid; tighter padding." },
+      { "name": "wide", "value": "901px+", "purpose": "Five-column day grid; full editorial rhythm." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Goal",
+      "kind": "custom",
+      "refersTo": "goal",
+      "description": "A goal is a line of serif type on paper — no container, no border, no shadow. The signature component of the system.",
+      "html": "<div class=\"ds-goal\" draggable=\"true\"><span class=\"ds-goal__text\" contenteditable=\"true\">Ship v2 of the pipeline</span><button type=\"button\" class=\"ds-goal__done\">mark done</button></div>",
+      "css": ".ds-goal { display: block; padding: 0.1rem 0; color: oklch(22% 0.015 80); font-family: Fraunces, Georgia, serif; font-size: 1.0625rem; line-height: 1.45; font-variation-settings: \"opsz\" 24, \"wght\" 400; cursor: grab; } .ds-goal__text { outline: none; word-break: break-word; cursor: text; } .ds-goal__text:focus { box-shadow: 0 1px 0 0 oklch(48% 0.012 80); } .ds-goal__done { display: inline-block; margin-left: 0.75rem; font-family: inherit; font-variation-settings: \"opsz\" 14, \"wght\" 500; font-feature-settings: \"smcp\" 1, \"c2sc\" 1; letter-spacing: 0.12em; font-size: 0.6875rem; text-transform: lowercase; color: oklch(72% 0.008 80); background: transparent; border: 0; border-bottom: 1px solid transparent; padding: 0 0 1px 0; cursor: pointer; opacity: 0; transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-goal:hover .ds-goal__done, .ds-goal:focus-within .ds-goal__done { opacity: 1; } .ds-goal__done:hover, .ds-goal__done:focus-visible { color: oklch(42% 0.12 25); border-bottom-color: oklch(42% 0.12 25); outline: none; }"
+    },
+    {
+      "name": "Week Goal",
+      "kind": "custom",
+      "refersTo": "goal-week",
+      "description": "The week's one commitment. Same component as Goal, stepped up to display typography (opsz 48).",
+      "html": "<div class=\"ds-goal ds-goal--week\" draggable=\"true\"><span class=\"ds-goal__text\" contenteditable=\"true\">Ship v2 of the ingest pipeline</span></div>",
+      "css": ".ds-goal--week .ds-goal__text { font-variation-settings: \"opsz\" 48, \"wght\" 400; font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem); line-height: 1.3; color: oklch(22% 0.015 80); display: inline-block; max-width: 40em; }"
+    },
+    {
+      "name": "Done Goal",
+      "kind": "custom",
+      "refersTo": "goal-done",
+      "description": "Completed goals recede — one size step smaller, ink-faint color, no affordances. Done is quiet.",
+      "html": "<span class=\"ds-goal ds-goal--done\">Stand-up</span>",
+      "css": ".ds-goal--done { color: oklch(72% 0.008 80); font-variation-settings: \"opsz\" 18, \"wght\" 400; font-size: 0.9375rem; line-height: 1.4; cursor: default; font-family: Fraunces, Georgia, serif; display: block; padding: 0.1rem 0; }"
+    },
+    {
+      "name": "Add Affordance",
+      "kind": "button",
+      "refersTo": "add-goal",
+      "description": "A subtle small-caps text button with a dashed hairline, inviting action without shouting.",
+      "html": "<button type=\"button\" class=\"ds-add-goal\">add</button>",
+      "css": ".ds-add-goal { display: block; width: 100%; text-align: left; font-family: Fraunces, Georgia, serif; font-variation-settings: \"opsz\" 14, \"wght\" 500; font-feature-settings: \"smcp\" 1, \"c2sc\" 1; letter-spacing: 0.14em; font-size: 0.75rem; color: oklch(72% 0.008 80); background: transparent; border: 0; border-bottom: 1px dashed oklch(78% 0.01 80); padding: 0.35rem 0; cursor: text; text-transform: lowercase; transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-add-goal:hover, .ds-add-goal:focus-visible { color: oklch(22% 0.015 80); border-bottom-color: oklch(48% 0.012 80); outline: none; }"
+    },
+    {
+      "name": "Context Toggle Link",
+      "kind": "nav",
+      "refersTo": "context-link",
+      "description": "Two plain text links — work and personal. Active state is an oxblood hairline underline, nothing else.",
+      "html": "<nav class=\"ds-contexts\"><a class=\"ds-contexts__link ds-contexts__link--active\" href=\"?context=work\">Work</a><a class=\"ds-contexts__link\" href=\"?context=personal\">Personal</a></nav>",
+      "css": ".ds-contexts { display: flex; gap: 1.25rem; } .ds-contexts__link { font-family: Fraunces, Georgia, serif; font-variation-settings: \"opsz\" 14, \"wght\" 500; font-feature-settings: \"smcp\" 1, \"c2sc\" 1; letter-spacing: 0.14em; font-size: 0.8125rem; color: oklch(48% 0.012 80); text-decoration: none; text-transform: lowercase; padding-bottom: 2px; border-bottom: 1px solid transparent; transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-contexts__link:hover { color: oklch(22% 0.015 80); } .ds-contexts__link--active { color: oklch(22% 0.015 80); border-bottom-color: oklch(42% 0.12 25); }"
+    },
+    {
+      "name": "Dateline",
+      "kind": "custom",
+      "refersTo": "label",
+      "description": "The editorial dateline at the top of the page — week number and long date in small caps, separated by a middle dot.",
+      "html": "<header class=\"ds-dateline\"><span class=\"ds-dateline__label\">Week 17</span><span class=\"ds-dateline__sep\">·</span><time class=\"ds-dateline__date\" datetime=\"2026-04-20\">20 APR 2026</time></header>",
+      "css": ".ds-dateline { display: flex; align-items: baseline; gap: 0.35em; padding-bottom: 0.75rem; border-bottom: 1px solid oklch(88% 0.008 80); font-family: Fraunces, Georgia, serif; } .ds-dateline__label { font-variation-settings: \"opsz\" 14, \"wght\" 600; font-feature-settings: \"smcp\" 1, \"c2sc\" 1; letter-spacing: 0.12em; font-size: 0.75rem; color: oklch(22% 0.015 80); text-transform: lowercase; } .ds-dateline__date { font-variation-settings: \"opsz\" 14, \"wght\" 400; font-feature-settings: \"smcp\" 1, \"c2sc\" 1, \"tnum\" 1; letter-spacing: 0.12em; font-size: 0.75rem; color: oklch(48% 0.012 80); text-transform: lowercase; } .ds-dateline__sep { color: oklch(72% 0.008 80); }"
+    },
+    {
+      "name": "Completed Ledger",
+      "kind": "card",
+      "refersTo": "ledger",
+      "description": "The only surface with a background color — a 2% darker paper, no shadow, no border. Tonal layering, not a card.",
+      "html": "<section class=\"ds-ledger\"><span class=\"ds-ledger__label\">Completed</span><div class=\"ds-ledger__item\">Onboard new hire</div></section>",
+      "css": ".ds-ledger { padding: 1.25rem 2rem; background: oklch(96% 0.008 80); font-family: Fraunces, Georgia, serif; transition: background 180ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-ledger__label { display: block; font-variation-settings: \"opsz\" 14, \"wght\" 600; font-feature-settings: \"smcp\" 1, \"c2sc\" 1; letter-spacing: 0.16em; font-size: 0.75rem; color: oklch(48% 0.012 80); text-transform: lowercase; margin-bottom: 0.5rem; } .ds-ledger__item { font-variation-settings: \"opsz\" 24, \"wght\" 400; font-size: 1rem; color: oklch(48% 0.012 80); }"
+    },
+    {
+      "name": "Week Nav",
+      "kind": "nav",
+      "refersTo": "context-link",
+      "description": "Two lowercase text links at the page footer. Disabled direction uses visibility: hidden so the active link stays anchored.",
+      "html": "<nav class=\"ds-week-nav\"><a href=\"?week=1\" class=\"ds-week-nav__link\">← previous</a><a href=\"?week=-1\" class=\"ds-week-nav__link ds-week-nav__link--disabled\">next →</a></nav>",
+      "css": ".ds-week-nav { display: flex; justify-content: space-between; padding-top: 1.25rem; border-top: 1px solid oklch(88% 0.008 80); font-family: Fraunces, Georgia, serif; font-variation-settings: \"opsz\" 14, \"wght\" 500; font-feature-settings: \"smcp\" 1, \"c2sc\" 1; letter-spacing: 0.14em; font-size: 0.8125rem; text-transform: lowercase; } .ds-week-nav__link { color: oklch(48% 0.012 80); text-decoration: none; border-bottom: 1px solid transparent; padding-bottom: 1px; transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-week-nav__link:hover { color: oklch(22% 0.015 80); border-bottom-color: oklch(78% 0.01 80); } .ds-week-nav__link--disabled { visibility: hidden; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Weekly Bulletin",
+    "overview": "Goals is a private weekly planner that reads like a printed bulletin — a page someone composes for themselves each Monday, glances at through the week, and closes without ceremony. The visual system is built around a single conviction: typography carries the interface. There are no cards, no shadows, no colored buttons, no chrome. Hierarchy arrives through scale, weight, and hairline rules — the same way it arrives in a well-set magazine spread or a thoughtful lab notebook. The system is specifically designed as the anti-SaaS. Generic productivity apps — blue accents on white cards, slate neutrals, rounded CTAs, shadow boxes, streaks, celebrations — are explicitly forbidden. The surface is warm paper, the body is deep warm ink, and the one accent is an oxblood red held in reserve for moments of gentle emphasis. Completion is quiet: done goals recede into a ledger in muted ink, they do not celebrate. The palette is OKLCH-canonical. Every neutral is tinted toward the warm brand hue (chroma 0.005–0.015 at 80° hue) so the page never shows a pure white or pure black.",
+    "keyCharacteristics": [
+      "Warm paper + deep warm ink + one oxblood accent (≤10% of any surface)",
+      "Fraunces variable serif end-to-end on the app; the /pr essay page keeps its own mono voice",
+      "Hairline 1px rules as structure; zero shadows, zero rounded boxes",
+      "Small-caps labels (via OpenType smcp + c2sc) for meta, never text-transform: uppercase with letter-spacing hacks",
+      "Varied vertical spacing for rhythm — same padding everywhere is banned",
+      "Completion recedes rather than celebrates"
+    ],
+    "rules": [
+      {
+        "name": "The No-Blue Rule",
+        "body": "Blue is the signature color of the anti-references this system rejects (generic SaaS dashboards, corporate productivity tools, dark IDE chic). Blue is forbidden. If an interaction needs attention, it earns the oxblood accent; if not, it stays ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ten-Percent Rule",
+        "body": "The oxblood accent covers ≤10% of any rendered screen. It is structurally scarce. Violating this makes the page feel like a marketing landing, not a bulletin.",
+        "section": "colors"
+      },
+      {
+        "name": "The No-Pure Rule",
+        "body": "No #000, no #fff, no untinted grays. Every neutral is offset toward the warm hue (chroma ≥ 0.005 at hue 80°). Pure values read cold and wrong on this paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The One-Family Rule",
+        "body": "The app is set entirely in Fraunces. Mixing a second family would break the editorial commitment. The essay page at /pr is the single exception, and its mono voice is a deliberate contrast — not a fallback.",
+        "section": "typography"
+      },
+      {
+        "name": "The Real Small-Caps Rule",
+        "body": "Labels use OpenType smcp + c2sc. Never text-transform: uppercase with letter-spacing: 0.2em — that's a fake small-caps ransom-note look, and it is forbidden. If the label's text is Cyrillic and the font lacks Cyrillic smcp glyphs, the fallback is leaving the label as-written in lowercase, not reaching for text-transform tricks.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Gradient-Text Rule",
+        "body": "Type is set in a single solid color. Gradient text (background-clip: text) is forbidden. Emphasis comes from weight and size, not from decorative color shifts.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Shadow Rule",
+        "body": "box-shadow is forbidden on all content elements. The only legitimate near-shadow is a 1px box-shadow acting as a writing underline on focused editable text, which is not depth but a hairline in disguise.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Surfaces are flat. When a drag-drop state requires visual response, the target's hairline thickens (1px → 2px) or colors (neutral → oxblood) — never elevates.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do set every neutral in OKLCH with chroma ≥ 0.005 at hue 80°. Warm-tinted neutrals, always.",
+      "Do use Fraunces opsz to vary voice between display and body. The axis is the tool.",
+      "Do reach for real OpenType small caps (font-feature-settings: \"smcp\" 1, \"c2sc\" 1) for all labels.",
+      "Do use hairline 1px rules as the primary structural device. Thicker borders require justification.",
+      "Do keep the oxblood accent to ≤10% of any screen — active context, archive label, drag-target tint, focus state on the mark-done button. Nothing else.",
+      "Do vary vertical spacing between zones. The rhythm carries the hierarchy.",
+      "Do make completion quiet — done goals recede to ink-faint and shrink one size step.",
+      "Do respect prefers-reduced-motion by disabling the drag lift transform and collapsing all state transitions to near-instant."
+    ],
+    "donts": [
+      "Don't use blue. Anywhere. Ever. Blue is the signature of the anti-references this system rejects.",
+      "Don't ship cards. No border-radius, no box-shadow, no rounded containers around goals. A goal is a line of type, not a pill.",
+      "Don't use #000 or #fff or pure gray. Every color has warm chroma.",
+      "Don't use text-transform: uppercase + letter-spacing to fake small caps. OpenType smcp or lowercase text — nothing in between.",
+      "Don't animate box-shadow, width, height, or any layout property. Transforms and opacity only.",
+      "Don't add gradient text (background-clip: text with a gradient). Single solid colors, always.",
+      "Don't use the oxblood accent to mark completion — completion is quiet, it recedes, it does not celebrate.",
+      "Don't add streaks, confetti, XP, mascots, progress rings, cartoon illustrations, \"Great job!\" copy, exclamation marks, or emoji.",
+      "Don't add empty-state illustrations or onboarding copy. This is a single-user app; the user already knows what it is.",
+      "Don't introduce sidebars, top nav bars, logos, breadcrumbs, or any app-shell chrome.",
+      "Don't use a second font family in the main app. Fraunces only. The /pr essay page's monospace voice is a deliberate exception, not a precedent."
+    ]
+  }
+}
